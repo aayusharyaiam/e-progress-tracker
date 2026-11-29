@@ -4,7 +4,7 @@ A study library for YouTube playlists and standalone lectures, with account-base
 
 ## Local setup
 
-Use Node.js 22 or newer. Run `npm install`, copy `.env.example` to `.env.local`, then run `npm run dev`. Next.js serves the app at http://localhost:3000.
+Use Node.js 22.18 or newer. Run `npm install`, copy `.env.example` to `.env.local`, then run `npm run dev`. Next.js serves the app at http://localhost:3000.
 
 - Copy the Firebase web API key, auth domain, project ID and app ID from the Firebase Console into the corresponding public variables.
 - Set `GOOGLE_APPLICATION_CREDENTIALS` to the absolute path of a Firebase Admin service account JSON stored outside this checkout.
@@ -16,10 +16,28 @@ Use Node.js 22 or newer. Run `npm install`, copy `.env.example` to `.env.local`,
 | Stage | Status |
 | --- | --- |
 | Foundation | Complete. Next.js, TypeScript, Tailwind, local setup and checks. |
-| Accounts and database | Pending. Google and email providers are enabled in Firebase. Facebook, phone and the Neon development connection are pending. |
-| YouTube library | Pending. Use a replacement YouTube Data API key for the live check. |
+| Accounts and database | Implemented. The production build, Firebase browser sign-in and Neon profile schema passed verification. Profile reload, Facebook/phone provider checks and the optional storage round trip remain open. |
+| YouTube library | Pending. Playlist import and live YouTube API verification are upcoming. |
 | Player and bookmarks | Pending. Plan uses the official YouTube player with its standard ad behavior. |
 | Course dashboard | Pending. Completion chart and remaining lessons. Derived duration estimates depend on YouTube approval. |
 | UI polish and final tests | Pending. |
 
-Stage 1 passed lint, TypeScript and a production build using matching dependencies already available in the workspace. A clean npm install could not be verified because the registry was unreachable. The Next.js configuration uses the TypeScript compiler API because the CLI configuration output could not be parsed in this environment.
+Stage 1 passed lint, TypeScript and a production build. Stage 2 also passed a production build after the dependencies were installed from the host terminal, and the built server started on port 3000.
+
+## Accounts
+
+The profile API verifies Firebase ID tokens and uses the verified UID for all database access. The sign-in UI includes Google, Facebook, email/password and phone. Google and email are enabled in Firebase. Facebook and phone still require provider setup. After starting the app, sign in, complete display-name onboarding if prompted, and refresh to verify that Neon returns the saved profile. The sign-in page allows cross-origin OAuth popups and serves a favicon. The original console log did not identify the failed request URL.
+
+## Neon provisioning and verification
+
+This checkout is linked to Neon project `morning-smoke-67588503` on branch `production`. The initial deploy configured Postgres. The live Postgres probe passed `SELECT 1`, applied `db/001_accounts.sql`, and confirmed that the profile schema is accessible. The initial storage probe returned `NoSuchBucket`. The project policy now declares a private `assets` bucket, pending deployment.
+
+From a network-enabled terminal with an authenticated Neon CLI, review and apply that policy with:
+
+```sh
+npx --yes neon@latest config plan --branch production
+npx --yes neon@latest deploy --branch production --no-env-pull
+npm run test:neon
+```
+
+The deploy flag preserves the local credentials. The storage check uploads a temporary file to `assets`, verifies its bytes through a signed URL, and deletes it. For a fresh database, use `npm run test:neon -- --migrate` to apply the profile migration via `DATABASE_URL_UNPOOLED`. App queries and the schema probe use the pooled `DATABASE_URL`.
