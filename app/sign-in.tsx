@@ -7,6 +7,7 @@ import {
   signInWithPopup, signOut, type ConfirmationResult, type User,
 } from "firebase/auth";
 import { browserAuth } from "../lib/firebase-client";
+import { Library } from "./library";
 
 type Method = "email" | "phone";
 const inputClass = "rounded-xl border border-slate-300 bg-white px-4 py-3";
@@ -113,7 +114,7 @@ export function SignIn() {
   }
 
   return (
-    <section aria-label="Account" className="mt-10 max-w-md space-y-4">
+    <section aria-label="Account" className="mt-10 space-y-4">
       {ready && (user ? (
         <>
           <p>{name ? `Signed in as ${name}` : "Signed in"}</p>
@@ -133,6 +134,7 @@ export function SignIn() {
             </form>
           )}
           <button type="button" className="font-semibold text-indigo-700" disabled={busy} onClick={() => void run(() => signOut(browserAuth()))}>Sign out</button>
+          {name && <Library key={user.uid} user={user} />}
         </>
       ) : (
         <>

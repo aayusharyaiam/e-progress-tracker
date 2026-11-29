@@ -17,7 +17,7 @@ Use Node.js 22.18 or newer. Run `npm install`, copy `.env.example` to `.env.loca
 | --- | --- |
 | Foundation | Complete. Next.js, TypeScript, Tailwind, local setup and checks. |
 | Accounts and database | Implemented. The production build, Firebase browser sign-in and Neon profile schema passed verification. Profile reload, Facebook/phone provider checks and the optional storage round trip remain open. |
-| YouTube library | Pending. Playlist import and live YouTube API verification are upcoming. |
+| YouTube library | Implemented. Authenticated imports support single videos and multi-page playlists. Parser and import fixtures passed. The live import awaits the course migration and network access. |
 | Player and bookmarks | Pending. Plan uses the official YouTube player with its standard ad behavior. |
 | Course dashboard | Pending. Completion chart and remaining lessons. Derived duration estimates depend on YouTube approval. |
 | UI polish and final tests | Pending. |
@@ -41,3 +41,7 @@ npm run test:neon
 ```
 
 The deploy flag preserves the local credentials. The storage check uploads a temporary file to `assets`, verifies its bytes through a signed URL, and deletes it. For a fresh database, use `npm run test:neon -- --migrate` to apply the profile migration via `DATABASE_URL_UNPOOLED`. App queries and the schema probe use the pooled `DATABASE_URL`.
+
+## Course library
+
+Run `npm run db:migrate` against the intended Neon branch before opening the library. The app accepts YouTube video and playlist URLs, preserves playlist order and repeat entries, and adds a given source once per account. YouTube metadata is requested with the server-side `YOUTUBE_API_KEY`.

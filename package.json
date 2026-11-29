@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "node --test",
-    "test:neon": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/check-neon.mts"
+    "test:neon": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/check-neon.mts",
+    "db:migrate": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/migrate.mts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3",
