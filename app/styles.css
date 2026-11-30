@@ -18,9 +18,9 @@ h1, h2, h3 {
 
 button:not(:disabled) { cursor: pointer; }
 button:disabled { cursor: default; opacity: .58; }
-:where(a, button, input):focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+:where(a, button, input, textarea):focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 :where([id]) { scroll-margin-top: 5.5rem; }
-a, button, input { -webkit-tap-highlight-color: transparent; }
+a, button, input, textarea { -webkit-tap-highlight-color: transparent; }
 
 .action, .secondary {
   display: inline-flex;
@@ -250,17 +250,26 @@ a, button, input { -webkit-tap-highlight-color: transparent; }
 .developer-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 1.15rem; }
 .developer-heading > div:last-child { flex: 1 1 14rem; min-width: 0; }
 .developer-heading p { color: var(--muted); font-size: 1.125rem; margin-top: .45rem; }
-.developer-mark {
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  width: clamp(3.5rem, 10vw, 5rem);
+.developer-portrait {
+  width: clamp(5.5rem, 15vw, 8.75rem);
+  height: auto;
   aspect-ratio: 1;
-  background: var(--accent-wash);
-  color: var(--accent);
-  font-size: clamp(1.2rem, 4vw, 1.8rem);
-  font-weight: 800;
+  border-radius: 14px;
+  border: 2px solid var(--coral);
+  object-fit: cover;
 }
+.developer-heading .developer-name { color: var(--ink); font-size: 1.27rem; font-weight: 740; }
+.landing .developer-heading .developer-name { color: var(--dark-text); }
+.developer-heading .developer-role { font-size: .9375rem; }
+.developer-links, .contact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; margin-top: .7rem; }
+.contact-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.developer-contact textarea { resize: vertical; min-height: 7.5rem; }
+.developer-contact p.contact-error { color: var(--danger); }
+.developer-contact p.contact-status { color: var(--success); }
+.landing .developer-links .text-link, .landing .contact-actions .text-link { color: var(--coral); }
+.landing .developer-contact p.contact-error { color: var(--coral); }
+.landing .developer-contact p.contact-status { color: var(--dark-text); }
+@media (max-width: 38rem) { .contact-fields { grid-template-columns: 1fr; } }
 .developer-story { display: grid; gap: .8rem; }
 .developer-story h2 { font-size: clamp(1.25rem, 4vw, 1.55rem); font-weight: 740; }
 .developer-story p { color: var(--muted); max-width: 62ch; }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { developer } from "../lib/developer";
 import { useEffect, useId, useState, type ReactNode } from "react";
 
 export const aboutPath = "/about";
@@ -80,15 +81,13 @@ export function PublicLayout({ children, about = false }: { children: ReactNode;
   );
 }
 
-export const developerName = "Aayush Arya";
-
 export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
   const links = signedIn ? workspaceLinks : publicLinks;
   return (
     <footer className="site-footer">
       <div className="footer-identity">
         <Brand href={signedIn ? "/courses" : "/"} />
-        <p>Built by {developerName}</p>
+        <p>Built by {developer.name}</p>
       </div>
       <nav aria-label="Footer navigation">
         {links.map(({ href, title }) => <Link key={href} href={href}>{title}</Link>)}

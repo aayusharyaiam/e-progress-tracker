@@ -95,3 +95,13 @@ The About route, mobile toggle markup, and public footers were verified in the p
 Outfit is the display font for headings and the wordmark. DM Sans is the interface and body font. Both are served locally, with their open font licenses in `app/fonts`. Shared colors are defined in `app/theme.css`.
 
 The top-edge progress bar measures page scrolling across the public site and workspace. It updates when the viewport or content height changes and hides on non-scrollable pages.
+
+## Developer profile and contact
+
+The About page links to [Aayush's work portfolio](https://work.aayusharya.tech/) and uses the name, role, location, and portrait from the local portfolio source. The public Message Me form validates submissions on the server, limits repeat submissions, and forwards the message to the same inbox used by the portfolio through FormSubmit. The form retains the draft on failure and provides a direct email link.
+
+Contact tests use a mocked FormSubmit response. For a newly hosted form, confirm the activation email if [FormSubmit](https://formsubmit.co/help) sends one, then verify the first message in the inbox.
+
+[CourseIt's creator announcement](https://www.reddit.com/r/buildinpublic/comments/1xmkmjp/i_built_courseit_paste_a_youtube_playlist_get_a/) served as a reference for the link-to-course flow. The hosted CourseIt interface was unavailable during this review.
+
+The palette, navigation, playlist, and contact updates passed lint, TypeScript, 12 automated cases, and a production build. Built HTML and CSS were checked for the portfolio, contact form, mobile and desktop menu states, and global scroll indicator.
