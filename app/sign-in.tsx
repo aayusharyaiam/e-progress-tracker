@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import {
   createUserWithEmailAndPassword, GoogleAuthProvider, onAuthStateChanged,
@@ -7,10 +8,13 @@ import {
 } from "firebase/auth";
 import { browserAuth } from "../lib/firebase-client";
 import { accountFetch } from "../lib/account-client";
-import { Brand, Workspace } from "./workspace";
+import { Workspace } from "./workspace";
+import { aboutPath, Brand, PublicHeader, SiteFooter } from "./navigation";
+import { AboutDeveloper } from "./about-developer";
 import { Guide, ProductPreview } from "./guide";
 
 export function SignIn({ estimates }: { estimates: boolean }) {
+  const showAbout = usePathname() === aboutPath;
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -88,6 +92,14 @@ export function SignIn({ estimates }: { estimates: boolean }) {
 
   if (user && name) return <Workspace key={user.uid} user={user} name={name} estimates={estimates} signOut={() => void run(() => signOut(browserAuth()))} />;
 
+  if (showAbout) return (
+    <div className="landing public-about">
+      <PublicHeader />
+      <main className="public-about-main"><AboutDeveloper /></main>
+      <SiteFooter />
+    </div>
+  );
+
   if (user) return (
     <main className="account-gate">
       <Brand />
@@ -116,7 +128,7 @@ export function SignIn({ estimates }: { estimates: boolean }) {
 
   return (
     <div className="landing">
-      <header className="landing-header"><Brand /><nav aria-label="Main"><a href="#how-it-works">How it works</a><a href="#sign-in" className="secondary">Sign in</a></nav></header>
+      <PublicHeader />
       <main>
         <section className="landing-hero">
           <div className="landing-copy">
@@ -145,6 +157,7 @@ export function SignIn({ estimates }: { estimates: boolean }) {
           </div>
         </section>
       </main>
+      <SiteFooter />
     </div>
   );
 }

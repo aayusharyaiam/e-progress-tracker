@@ -17,7 +17,7 @@ Use Node.js 22.18 or newer. Run `npm install`. If `.env.local` does not exist, c
 | --- | --- |
 | Foundation | Complete. Next.js, TypeScript, Tailwind, local setup and checks. |
 | Accounts and database | Implemented. The production build, Firebase browser sign-in and Neon profile schema passed verification. Profile reload and the optional storage round trip remain open. |
-| YouTube library | Implemented. Authenticated imports support single videos and multi-page playlists. Parser and import fixtures passed. The live import awaits the course migration and network access. |
+| YouTube library | Implemented. Authenticated imports support single videos and multi-page playlists. Parser and import fixtures passed. All four migrations applied successfully to Neon. The browser import still needs a live check. |
 | Player and bookmarks | Implemented. Official YouTube playback, account-based bookmarks, and manual or automatic lesson completion. Resume and progress fixtures passed. Live browser verification is pending. |
 | Course dashboard | Implemented. Completion chart and selectable remaining lessons. Total, average, and speed-adjusted estimates are gated on YouTube approval. |
 | UI polish and final tests | Implemented. Responsive sign-in and study workspace, reduced-motion-aware GSAP transitions and smooth navigation. |
@@ -60,7 +60,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`. The au
 
 For a live browser check, apply all migrations to the intended Neon branch using `npm run db:migrate` and start the new build with `npm run start`. Sign in, add a public playlist and a standalone lecture, play part of a lesson, and verify the bookmark resumes after clearing browser data and signing in again. Mark a lesson complete and check that it leaves the remaining list. With another account, verify that the first account’s courses and progress are absent.
 
-The feature build passed lint, TypeScript, six fixture tests, and the production build. All six built API handlers rejected unauthenticated requests with HTTP 401. This session could not reach the live services or bind a local port, so the new migrations and the browser import, playback, and resume flow still need a live run.
+The feature build passed lint, TypeScript, six fixture tests, and the production build. All six built API handlers rejected unauthenticated requests with HTTP 401. The four Neon migrations and production server startup passed in the host terminal. The browser import, playback, and resume flow still needs a live run.
 
 ## Workspace navigation
 
@@ -73,3 +73,9 @@ A course overview shows completion and remaining lessons, plus approved watch-ti
 The redesign uses the existing schema and credentials. The landing page and signed-in guide share an illustrative workspace preview. Browser capture was unavailable in the execution sandbox.
 
 Redesign verification passed lint, TypeScript, seven automated cases, and the production build. Built HTML and route manifests were checked for the landing page, workspace pages, and lesson deep links. All six private API handlers returned HTTP 401 for unauthenticated requests.
+
+## About and navigation
+
+The public About the Developer page is available at `/about`. The public header and footer link to it, and signed-in users can open it from the workspace sidebar or footer. On narrow screens, both navigation menus collapse behind a hamburger button. Choosing a destination closes the menu. Escape closes it and returns focus to the toggle.
+
+The About route, mobile toggle markup, and public footers were verified in the production HTML. Lint, TypeScript, seven automated cases, and the production build passed.

@@ -1,7 +1,7 @@
 const courseId = /^[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12}$/i;
 
 export type WorkspaceRoute =
-  | { page: "library" | "add" | "guide" | "missing" }
+  | { page: "library" | "add" | "guide" | "about" | "missing" }
   | { page: "course"; courseId: string; lessonId?: string };
 
 export function workspaceRoute(path: string): WorkspaceRoute {
@@ -9,6 +9,7 @@ export function workspaceRoute(path: string): WorkspaceRoute {
   if (!segments.length || (segments.length === 1 && segments[0] === "courses")) return { page: "library" };
   if (segments.length === 1 && segments[0] === "add-course") return { page: "add" };
   if (segments.length === 1 && segments[0] === "how-it-works") return { page: "guide" };
+  if (segments.length === 1 && segments[0] === "about") return { page: "about" };
   if (segments[0] === "courses" && courseId.test(segments[1] ?? "")) {
     if (segments.length === 2) return { page: "course", courseId: segments[1] };
     if (segments.length === 4 && segments[2] === "lessons") {
