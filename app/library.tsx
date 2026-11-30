@@ -9,6 +9,7 @@ import { accountFetch } from "../lib/account-client";
 import { coursePath, lessonPath, type WorkspaceRoute } from "../lib/workspace";
 import { Study } from "./study";
 import { Reveal } from "./motion";
+import { BackLink } from "./navigation";
 
 function CourseList({ courses, compact = false }: { courses: Course[]; compact?: boolean }) {
   return (
@@ -33,6 +34,8 @@ function CourseList({ courses, compact = false }: { courses: Course[]; compact?:
 export function Library({ user, estimates, route }: { user: User; estimates: boolean; route: WorkspaceRoute }) {
   const [courses, setCourses] = useState<Course[] | null>(null);
   const [message, setMessage] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [added, setAdded] = useState<Course | null>(null);
   const changes = useRef(new Map<string, Course>());
@@ -43,9 +46,9 @@ export function Library({ user, estimates, route }: { user: User; estimates: boo
       if (controller.signal.aborted) return;
       const saved = new Set(list.map(({ id }) => id));
       setCourses([...Array.from(changes.current.values()).filter(({ id }) => !saved.has(id)).reverse(), ...list]);
-    }).catch((error: Error) => { if (!controller.signal.aborted) setMessage(error.message); });
+    }).catch((error: Error) => { if (!controller.signal.aborted) setLoadError(error.message); });
     return () => controller.abort();
-  }, [user]);
+  }, [user, attempt]);
 
   async function addCourse(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,9 +70,17 @@ export function Library({ user, estimates, route }: { user: User; estimates: boo
     }
   }
 
+  const loadFailure = loadError && <div className="load-failure" role="status">
+    <p>{loadError}</p>
+    <button type="button" className="secondary" onClick={() => {
+      setLoadError("");
+      setAttempt(attempt + 1);
+    }}>Retry loading courses</button>
+  </div>;
+
   if (route.page === "course") {
     const course = courses?.find(({ id }) => id === route.courseId);
-    if (!course) return <><Link href="/courses" className="text-link">All courses</Link><p className="page-status" role="status">{message || (courses ? "This course is unavailable in your library." : "Loading course…")}</p></>;
+    if (!course) return <div className="page-flow"><BackLink href="/courses">Back to all courses</BackLink>{loadFailure || <p className="page-status" role="status">{courses ? "This course is unavailable in your library." : "Loading course…"}</p>}</div>;
     return <Study key={course.id} user={user} course={course} lessonId={route.lessonId} estimates={estimates} onPlayed={(row) => {
       setCourses((list) => list?.map((item) => item.id === course.id && row.lastPlayedAt && (!item.lastPlayedAt || row.lastPlayedAt >= item.lastPlayedAt)
         ? { ...item, lastPlayedAt: row.lastPlayedAt, resumeLessonId: row.completed ? null : row.lessonId }
@@ -77,7 +88,7 @@ export function Library({ user, estimates, route }: { user: User; estimates: boo
     }} />;
   }
 
-  if (route.page === "missing") return <><h1 className="page-title">Page unavailable</h1><Link className="text-link" href="/courses">Back to all courses</Link></>;
+  if (route.page === "missing") return <><h1 className="page-title">Page unavailable</h1><BackLink href="/courses">Back to all courses</BackLink></>;
 
   if (route.page === "add") return (
     <Reveal className="page-flow">
@@ -91,7 +102,9 @@ export function Library({ user, estimates, route }: { user: User; estimates: boo
       </form>
       <section className="panel recent-panel">
         <div className="section-heading"><h2>Recently added</h2><Link href="/courses" className="text-link">All courses</Link></div>
-        {(courses?.length ?? 0) > 0 ? <CourseList courses={courses!.slice(0, 3)} compact /> : <p className="muted">{courses ? "No courses added yet." : message ? "Recently added courses are unavailable." : "Loading recently added courses…"}</p>}
+        {loadFailure}
+        {!!courses?.length && <CourseList courses={courses.slice(0, 3)} compact />}
+        {!loadError && !courses?.length && <p className="muted">{courses ? "No courses added yet." : "Loading recently added courses…"}</p>}
       </section>
     </Reveal>
   );
@@ -109,8 +122,8 @@ export function Library({ user, estimates, route }: { user: User; estimates: boo
         <div><span>Continue learning</span><h2>{recent.title}</h2></div>
         <Link href={recent.resumeLessonId ? lessonPath(recent.id, recent.resumeLessonId) : coursePath(recent.id)} className="action">Resume course</Link>
       </section>}
-      {message && <p role="status" className="inline-error">{message}</p>}
-      {courses === null && !message && <p role="status">Loading courses…</p>}
+      {loadFailure}
+      {courses === null && !loadError && <p role="status">Loading courses…</p>}
       {courses?.length === 0 && <div className="panel empty-state"><h2>Your library is empty</h2><p>Add a YouTube playlist or video to get started.</p><Link href="/add-course" className="secondary">Add your first course</Link></div>}
       {!!courses?.length && <CourseList courses={courses} />}
     </Reveal>

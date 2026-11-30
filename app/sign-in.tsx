@@ -94,12 +94,12 @@ export function SignIn({ estimates }: { estimates: boolean }) {
 
   if (showAbout) return (
     <PublicLayout about>
-      <main className="public-about-main"><AboutDeveloper /></main>
+      <main id="main-content" tabIndex={-1} className="public-about-main"><AboutDeveloper /></main>
     </PublicLayout>
   );
 
   if (user) return (
-    <main className="account-gate">
+    <main id="main-content" tabIndex={-1} className="account-gate">
       <Brand />
       <section className="panel signin-panel">
         <h1>{needsName ? "Set up your profile" : "Opening your library"}</h1>
@@ -126,7 +126,7 @@ export function SignIn({ estimates }: { estimates: boolean }) {
 
   return (
     <PublicLayout>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="landing-hero">
           <div className="landing-copy">
             <h1>Pick up where<br />you left off<span>.</span></h1>

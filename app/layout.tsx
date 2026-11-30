@@ -22,5 +22,14 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" className={`${display.variable} ${body.variable}`}><body><ScrollProgress /><SignIn estimates={process.env.YOUTUBE_DERIVED_METRICS_APPROVED === "true"} />{children}</body></html>;
+  return (
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
+      <body id="page-top">
+        <a href="#main-content" className="skip-link">Skip to content</a>
+        <ScrollProgress />
+        <SignIn estimates={process.env.YOUTUBE_DERIVED_METRICS_APPROVED === "true"} />
+        {children}
+      </body>
+    </html>
+  );
 }

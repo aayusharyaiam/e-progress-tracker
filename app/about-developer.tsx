@@ -1,6 +1,4 @@
-import Image from "next/image";
 import Link from "next/link";
-import portrait from "./assets/aayush-arya.jpg";
 import { developer } from "../lib/developer";
 import { DeveloperContact } from "./developer-contact";
 
@@ -9,7 +7,6 @@ export function AboutDeveloper({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <article className="about-developer">
       <header className="developer-heading">
-        <Image src={portrait} alt={developer.name} className="developer-portrait" sizes="(max-width: 428px) 96px, 140px" />
         <div>
           <h1 className="page-title">About the developer</h1>
           <p className="developer-name">{developer.name}</p>

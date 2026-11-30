@@ -23,6 +23,10 @@ export function Brand({ href = "/", onClick }: { href?: string; onClick?: () => 
   return <Link className="wordmark" href={href} onClick={onClick}><span className="brand-mark" aria-hidden="true">▶</span>E-Progress Tracker</Link>;
 }
 
+export function BackLink({ href, children }: { href: string; children: ReactNode }) {
+  return <Link href={href} className="secondary back-link">{children}</Link>;
+}
+
 export function useResponsiveMenu() {
   const pathname = usePathname();
   const [openedFor, setOpenedFor] = useState<string | null>(null);
@@ -91,6 +95,7 @@ export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
       </div>
       <nav aria-label="Footer navigation">
         {links.map(({ href, title }) => <Link key={href} href={href}>{title}</Link>)}
+        <a href="#page-top">Back to top</a>
       </nav>
     </footer>
   );

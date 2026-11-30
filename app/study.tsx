@@ -8,6 +8,7 @@ import { resumeLesson, type Course, type LessonProgress, type ProgressUpdate } f
 import { accountFetch } from "../lib/account-client";
 import { YouTubePlayer } from "./youtube-player";
 import { CourseDashboard } from "./course-dashboard";
+import { BackLink } from "./navigation";
 import { LessonDetails } from "./lesson-details";
 import { coursePath, lessonPath } from "../lib/workspace";
 import { formatTime } from "../lib/course";
@@ -15,7 +16,10 @@ import { formatTime } from "../lib/course";
 export function Study({ user, course, lessonId, estimates, onPlayed }: { user: User; course: Course; lessonId?: string; estimates: boolean; onPlayed(progress: LessonProgress): void }) {
   const [progress, setProgress] = useState<LessonProgress[] | null>(null);
   const [message, setMessage] = useState("");
+  const [loadError, setLoadError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   const playerHeading = useRef<HTMLHeadingElement>(null);
+  const pageHeader = useRef<HTMLDivElement>(null);
   const token = useRef("");
   const timestamp = useRef(0);
   const applied = useRef(new Map<string, number>());
@@ -28,9 +32,9 @@ export function Study({ user, course, lessonId, estimates, onPlayed }: { user: U
       if (!controller.signal.aborted) {
         setProgress(rows);
       }
-    }).catch((error: Error) => { if (!controller.signal.aborted) setMessage(error.message); });
+    }).catch((error: Error) => { if (!controller.signal.aborted) setLoadError(error.message); });
     return () => controller.abort();
-  }, [user, path]);
+  }, [user, path, attempt]);
 
   function save(values: Omit<ProgressUpdate, "observedAt">, immediate = false) {
     timestamp.current = Math.max(Date.now(), timestamp.current + 1);
@@ -65,11 +69,21 @@ export function Study({ user, course, lessonId, estimates, onPlayed }: { user: U
   useEffect(() => {
     if (lessonId && playerHeading.current) {
       playerHeading.current.focus({ preventScroll: true });
-      playerHeading.current.scrollIntoView({ block: "start" });
+      pageHeader.current?.scrollIntoView({ block: "start" });
     }
   }, [lessonId, loaded]);
 
-  if (!progress) return <p className="page-status" role="status">{message || "Loading course progress…"}</p>;
+  const back = lessonId ? <BackLink href={coursePath(course.id)}>Back to course</BackLink>
+    : <BackLink href="/courses">Back to all courses</BackLink>;
+
+  if (!progress) return <div className="page-flow">
+    {back}
+    <p className={loadError ? "inline-error" : "page-status"} role="status">{loadError || "Loading course progress…"}</p>
+    {loadError && <button type="button" className="secondary" onClick={() => {
+      setLoadError("");
+      setAttempt(attempt + 1);
+    }}>Retry loading progress</button>}
+  </div>;
 
   const list = <ol className="lesson-list" aria-label="Course lessons">
     {course.lessons.map((item) => {
@@ -94,9 +108,9 @@ export function Study({ user, course, lessonId, estimates, onPlayed }: { user: U
 
   if (!lessonId) return (
     <div className="page-flow">
-      <header className="page-heading heading-with-action">
+      {back}
+      <header className="page-heading heading-with-action course-heading">
         <div>
-          <Link href="/courses" className="text-link">All courses</Link>
           <h1 className="page-title">{course.title}</h1>
           <p>{course.lessons.length} {course.lessons.length === 1 ? "lesson" : "lessons"}</p>
         </div>
@@ -110,15 +124,17 @@ export function Study({ user, course, lessonId, estimates, onPlayed }: { user: U
     </div>
   );
 
-  if (!lesson) return <div className="page-flow"><h1 className="page-title">Lesson unavailable</h1><Link href={coursePath(course.id)} className="text-link">Back to course overview</Link></div>;
+  if (!lesson) return <div className="page-flow">{back}<h1 className="page-title">Lesson unavailable</h1></div>;
 
   return (
     <div className="page-flow">
-      <header className="page-heading">
-        <Link href={coursePath(course.id)} className="text-link">Course overview</Link>
-        <h1 ref={playerHeading} tabIndex={-1} className="lesson-title">{lesson.title}</h1>
-        <p>{course.title}</p>
-      </header>
+      <div className="study-header" ref={pageHeader} id="lesson-heading">
+        {back}
+        <header className="page-heading course-heading">
+          <h1 ref={playerHeading} tabIndex={-1} className="lesson-title">{lesson.title}</h1>
+          <p>{course.title}</p>
+        </header>
+      </div>
       {message && <p role="status" className="inline-error">{message}</p>}
       <div className="lesson-layout">
         <div className="lesson-main">

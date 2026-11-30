@@ -68,7 +68,7 @@ Visitors see the landing page, a sample workspace preview, and Google and email 
 
 ## Playlist and lesson screens
 
-A course overview shows a completed-versus-remaining pie chart and a thumbnail list of each lesson. Approved total and average duration and speed estimates appear below Course progress when enabled. Lesson pages show the YouTube creator, public likes and views, a YouTube link, previous and next lesson navigation, and the completion toggle. YouTube makes the dislike count available only to the video owner, so the app displays it as private.
+A course overview shows a completed-versus-remaining pie chart and a thumbnail list of each lesson. Approved total and average duration and speed estimates appear below Course progress when enabled. Course pages link back to All Courses, and lesson pages link back to their course. Lesson pages show the YouTube creator, public likes and views, a YouTube link, previous and next lesson navigation, and the completion toggle. YouTube makes the dislike count available only to the video owner, so the app displays it as private.
 
 The redesign uses the existing schema and credentials. The landing page and signed-in guide share an illustrative workspace preview. Browser capture was unavailable in the execution sandbox.
 
@@ -76,7 +76,7 @@ Redesign verification passed lint, TypeScript, seven automated cases, and the pr
 
 ## About and navigation
 
-The public About the Developer page is available at `/about`. The public header and footer link to it, and signed-in users can open it from the workspace sidebar or footer. On narrow screens, both hamburger buttons open full-screen menus and keep the page behind them inert. On larger screens, the workspace sidebar can collapse into an icon rail. Choosing a destination closes the menu. Escape closes it and returns focus to the toggle.
+The public About the Developer page is available at `/about`. The public header and footer link to it, and signed-in users can open it from the workspace sidebar or footer. On narrow screens, both hamburger buttons open full-screen menus and keep the page behind them inert. On larger screens, the top bar can hide or restore the entire sidebar. The preference is saved on the device. Choosing a destination closes the menu. Escape closes it and returns focus to the toggle.
 
 The About route, mobile toggle markup, and public footers were verified in the production HTML. Lint, TypeScript, seven automated cases, and the production build passed.
 
@@ -98,7 +98,7 @@ The top-edge progress bar measures page scrolling across the public site and wor
 
 ## Developer profile and contact
 
-The About page links to [Aayush's work portfolio](https://work.aayusharya.tech/) and uses the name, role, location, and portrait from the local portfolio source. The public Message Me form validates submissions on the server, limits repeat submissions, and forwards the message to the same inbox used by the portfolio through FormSubmit. The form retains the draft on failure and provides a direct email link.
+The About page links to [Aayush's work portfolio](https://work.aayusharya.tech/) and uses the name, role, and location from the local portfolio source. The public Message Me form validates submissions on the server, limits repeat submissions, and forwards the message to the same inbox used by the portfolio through FormSubmit. The form retains the draft on failure and provides a direct email link.
 
 Contact tests use a mocked FormSubmit response. For a newly hosted form, confirm the activation email if [FormSubmit](https://formsubmit.co/help) sends one, then verify the first message in the inbox.
 
