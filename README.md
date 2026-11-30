@@ -16,7 +16,7 @@ Use Node.js 22.18 or newer. Run `npm install`. If `.env.local` does not exist, c
 | Stage | Status |
 | --- | --- |
 | Foundation | Complete. Next.js, TypeScript, Tailwind, local setup and checks. |
-| Accounts and database | Implemented. The production build, Firebase browser sign-in and Neon profile schema passed verification. Profile reload, Facebook/phone provider checks and the optional storage round trip remain open. |
+| Accounts and database | Implemented. The production build, Firebase browser sign-in and Neon profile schema passed verification. Profile reload and the optional storage round trip remain open. |
 | YouTube library | Implemented. Authenticated imports support single videos and multi-page playlists. Parser and import fixtures passed. The live import awaits the course migration and network access. |
 | Player and bookmarks | Implemented. Official YouTube playback, account-based bookmarks, and manual or automatic lesson completion. Resume and progress fixtures passed. Live browser verification is pending. |
 | Course dashboard | Implemented. Completion chart and selectable remaining lessons. Total, average, and speed-adjusted estimates are gated on YouTube approval. |
@@ -26,7 +26,7 @@ Stage 1 passed lint, TypeScript and a production build. Stage 2 also passed a pr
 
 ## Accounts
 
-The profile API verifies Firebase ID tokens and uses the verified UID for all database access. The sign-in UI includes Google, Facebook, email/password and phone. Google and email are enabled in Firebase. Facebook and phone still require provider setup. After starting the app, sign in, complete display-name onboarding if prompted, and refresh to verify that Neon returns the saved profile. The sign-in page allows cross-origin OAuth popups and serves a favicon. The original console log did not identify the failed request URL.
+The profile API verifies Firebase ID tokens and uses the verified UID for all database access. Sign-in is available through Google and email/password. Both providers are enabled in Firebase. After starting the app, sign in, complete display-name onboarding if prompted, and refresh to verify that Neon returns the saved profile. The sign-in page allows cross-origin OAuth popups and serves a favicon. The original console log did not identify the failed request URL.
 
 ## Neon provisioning and verification
 

@@ -10,7 +10,9 @@ export async function requireAccount(request: Request) {
   if (!projectId) throw new Error("Missing Firebase project ID.");
   const app = getApps()[0] ?? initializeApp({ projectId, credential: applicationDefault() });
   try {
-    return await getAuth(app).verifyIdToken(token);
+    const account = await getAuth(app).verifyIdToken(token);
+    if (!["google.com", "password"].includes(account.firebase.sign_in_provider)) throw new Unauthorized();
+    return account;
   } catch (error) {
     const code = (error as { code?: string }).code;
     if (code === "auth/argument-error" || code === "auth/id-token-expired" || code === "auth/invalid-id-token") {

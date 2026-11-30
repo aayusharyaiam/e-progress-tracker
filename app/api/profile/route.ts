@@ -15,7 +15,7 @@ async function profile(request: Request) {
 
     const body = await request.json().catch(() => null);
     const provider = account.firebase.sign_in_provider;
-    const social = provider === "google.com" || provider === "facebook.com";
+    const social = provider === "google.com";
     const name = social ? account.name?.trim().slice(0, 80) || "Learner" : body?.displayName;
     if (typeof name !== "string" || name.trim().length < 1 || name.trim().length > 80) {
       return Response.json({ error: "Enter a display name of 1 to 80 characters." }, { status: 400 });
