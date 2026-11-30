@@ -201,3 +201,32 @@ a, button, input { -webkit-tap-highlight-color: transparent; }
   html { scroll-behavior: smooth; }
   :where(.action, .secondary, .course-card, .sidebar nav a) { transition: background-color 150ms ease, border-color 150ms ease; }
 }
+
+.course-card { padding: 0; overflow: hidden; }
+.course-card > .course-text { padding: 0 1rem .95rem; }
+.course-art { display: grid; place-items: center; position: relative; width: 100%; aspect-ratio: 16 / 8.5; background: repeating-linear-gradient(140deg, #dcefe6 0 23px, #d1e8df 24px 45px); }
+.course-art img { object-fit: cover; }
+.course-art > .course-icon { background: #fbfffd; width: 2.7rem; height: 2.7rem; }
+
+.course-dashboard { display: grid; grid-template-columns: minmax(14rem, .75fr) minmax(0, 1.25fr); gap: 1rem; }
+.lesson-title { margin-top: .45rem; font-size: clamp(1.8rem, 4.4vw, 3rem); font-weight: 760; line-height: 1.08; letter-spacing: -.053em; overflow-wrap: anywhere; }
+.lesson-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, .43fr); gap: 1rem; align-items: start; }
+.lesson-main { min-width: 0; display: grid; gap: 1rem; }
+.lesson-panel { min-width: 0; padding: 1rem; }
+.lesson-panel > h2 { margin-bottom: .65rem; font-size: 1.1rem; font-weight: 740; }
+.lesson-layout .lesson-list { max-height: 36rem; overflow-y: auto; }
+.lesson-list { display: grid; gap: .5rem; }
+.lesson-list-item { display: flex; min-height: 3.6rem; align-items: center; gap: .7rem; padding: .6rem .65rem; border: 1px solid var(--line); border-radius: 9px; }
+.lesson-list-item:hover { border-color: #7ba99c; }
+.lesson-list-item[aria-current="page"] { border-color: #63a997; background: #e8f6ee; }
+.lesson-index { display: grid; place-items: center; flex: 0 0 1.8rem; height: 1.8rem; border-radius: 6px; background: #e9eff2; color: var(--muted); font-size: .85rem; font-weight: 700; }
+.video-details { padding: 1rem; }
+.video-account, .video-actions, .lesson-navigation { display: flex; flex-wrap: wrap; gap: .6rem .85rem; align-items: center; justify-content: space-between; }
+.video-account > div { display: grid; gap: .1rem; }
+.video-account > div span, .video-actions span { font-size: .875rem; }
+.video-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(6rem, 100%), 1fr)); gap: .65rem; margin: 1rem 0; }
+.video-stats > div { padding: .45rem .6rem; border: 1px solid var(--line); border-radius: 8px; }
+.video-stats dt { color: var(--muted); font-size: .875rem; }
+.video-stats dd { font-weight: 735; overflow-wrap: anywhere; }
+@media (max-width: 75rem) { .lesson-layout { grid-template-columns: 1fr; } }
+@media (max-width: 43rem) { .course-dashboard { grid-template-columns: 1fr; } }

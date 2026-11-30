@@ -7,6 +7,11 @@ export type Lesson = {
   duration: number | null;
   embeddable: boolean;
   trackingAllowed: boolean;
+  channelId?: string;
+  channelTitle?: string;
+  thumbnail?: string;
+  likes?: string;
+  views?: string;
 };
 
 export type Course = {
@@ -16,6 +21,7 @@ export type Course = {
   title: string;
   lessons: Lesson[];
   lastPlayedAt?: string | null;
+  resumeLessonId?: string | null;
 };
 
 export function parseSource(input: string): Source | null {

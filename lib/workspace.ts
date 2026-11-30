@@ -11,8 +11,13 @@ export function workspaceRoute(path: string): WorkspaceRoute {
   if (segments.length === 1 && segments[0] === "how-it-works") return { page: "guide" };
   if (segments[0] === "courses" && courseId.test(segments[1] ?? "")) {
     if (segments.length === 2) return { page: "course", courseId: segments[1] };
-    if (segments.length === 4 && segments[2] === "lessons" && /^[\w-]{1,256}$/.test(segments[3])) {
-      return { page: "course", courseId: segments[1], lessonId: segments[3] };
+    if (segments.length === 4 && segments[2] === "lessons") {
+      try {
+        const lessonId = decodeURIComponent(segments[3]);
+        if (/^[\w=-]{1,256}$/.test(lessonId)) return { page: "course", courseId: segments[1], lessonId };
+      } catch {
+        return { page: "missing" };
+      }
     }
   }
   return { page: "missing" };

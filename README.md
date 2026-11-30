@@ -65,3 +65,11 @@ The feature build passed lint, TypeScript, six fixture tests, and the production
 ## Workspace navigation
 
 Visitors see the landing page, a sample workspace preview, and Google and email sign-in. Signed-in users can navigate between All Courses, Add Course, and How It Works using the desktop sidebar or the mobile menu. Add Course lists the three most recently imported items. Course and lesson pages have their own URLs.
+
+## Playlist and lesson screens
+
+A course overview shows completion and remaining lessons, plus approved watch-time estimates when enabled. Lesson pages show the YouTube creator, public likes and views, a YouTube link, previous and next lesson navigation, and the completion toggle. YouTube makes the dislike count available only to the video owner, so the app displays it as private.
+
+The redesign uses the existing schema and credentials. The landing page and signed-in guide share an illustrative workspace preview. Browser capture was unavailable in the execution sandbox.
+
+Redesign verification passed lint, TypeScript, seven automated cases, and the production build. Built HTML and route manifests were checked for the landing page, workspace pages, and lesson deep links. All six private API handlers returned HTTP 401 for unauthenticated requests.

@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { User } from "firebase/auth";
 import type { Course } from "../lib/course";
 import { accountFetch } from "../lib/account-client";
-import { coursePath, type WorkspaceRoute } from "../lib/workspace";
+import { coursePath, lessonPath, type WorkspaceRoute } from "../lib/workspace";
 import { Study } from "./study";
 import { Reveal } from "./motion";
 
@@ -14,7 +15,11 @@ function CourseList({ courses, compact = false }: { courses: Course[]; compact?:
     <ul className={compact ? "recent-courses" : "course-grid"}>
       {courses.map((course) => <li key={course.id}>
         <Link href={coursePath(course.id)} className={compact ? "recent-course" : "course-card panel"}>
-          <span className="course-icon" aria-hidden="true">{course.kind === "playlist" ? "▤" : "▶"}</span>
+          {!compact && <span className="course-art" aria-hidden="true">
+            {course.lessons[0]?.thumbnail ? <Image src={course.lessons[0].thumbnail} alt="" fill sizes="(max-width: 680px) 90vw, 320px" unoptimized />
+              : <span className="course-icon">{course.kind === "playlist" ? "▤" : "▶"}</span>}
+          </span>}
+          {compact && <span className="course-icon" aria-hidden="true">{course.kind === "playlist" ? "▤" : "▶"}</span>}
           <span className="course-text">
             <strong>{course.title}</strong>
             <small>{course.kind === "playlist" ? "Playlist" : "Video"} · {course.lessons.length} {course.lessons.length === 1 ? "lesson" : "lessons"}</small>
@@ -65,9 +70,9 @@ export function Library({ user, estimates, route }: { user: User; estimates: boo
   if (route.page === "course") {
     const course = courses?.find(({ id }) => id === route.courseId);
     if (!course) return <><Link href="/courses" className="text-link">All courses</Link><p className="page-status" role="status">{message || (courses ? "This course is unavailable in your library." : "Loading course…")}</p></>;
-    return <Study key={course.id} user={user} course={course} lessonId={route.lessonId} estimates={estimates} onPlayed={(time) => {
-      setCourses((list) => list?.map((item) => item.id === course.id && (!item.lastPlayedAt || time > item.lastPlayedAt)
-        ? { ...item, lastPlayedAt: time }
+    return <Study key={course.id} user={user} course={course} lessonId={route.lessonId} estimates={estimates} onPlayed={(row) => {
+      setCourses((list) => list?.map((item) => item.id === course.id && row.lastPlayedAt && (!item.lastPlayedAt || row.lastPlayedAt >= item.lastPlayedAt)
+        ? { ...item, lastPlayedAt: row.lastPlayedAt, resumeLessonId: row.completed ? null : row.lessonId }
         : item) ?? null);
     }} />;
   }
@@ -102,7 +107,7 @@ export function Library({ user, estimates, route }: { user: User; estimates: boo
       </header>
       {recent && <section className="continue-banner">
         <div><span>Continue learning</span><h2>{recent.title}</h2></div>
-        <Link href={coursePath(recent.id)} className="action">Resume course</Link>
+        <Link href={recent.resumeLessonId ? lessonPath(recent.id, recent.resumeLessonId) : coursePath(recent.id)} className="action">Resume course</Link>
       </section>}
       {message && <p role="status" className="inline-error">{message}</p>}
       {courses === null && !message && <p role="status">Loading courses…</p>}

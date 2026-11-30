@@ -9,6 +9,8 @@ test("maps workspace navigation and validates course and lesson links", () => {
   assert.deepEqual(workspaceRoute("/how-it-works"), { page: "guide" });
   assert.deepEqual(workspaceRoute(coursePath(course)), { page: "course", courseId: course });
   assert.deepEqual(workspaceRoute(lessonPath(course, "lesson-2")), { page: "course", courseId: course, lessonId: "lesson-2" });
+  assert.deepEqual(workspaceRoute(lessonPath(course, "lesson==")), { page: "course", courseId: course, lessonId: "lesson==" });
+  assert.equal(workspaceRoute(lessonPath(course, "nested/path")).page, "missing");
   assert.equal(workspaceRoute("/courses/not-a-course").page, "missing");
   assert.equal(workspaceRoute(`${coursePath(course)}/lessons/a/extra`).page, "missing");
 });

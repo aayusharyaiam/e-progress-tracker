@@ -21,6 +21,8 @@ export function ProductPreview() {
 }
 
 export function Guide({ authenticated = false }: { authenticated?: boolean }) {
+  const Heading = authenticated ? "h1" : "h2";
+  const StepHeading = authenticated ? "h2" : "h3";
   const steps = [
     ["Add a course", "Paste a YouTube playlist or a single lecture link to save it to your library."],
     ["Watch a lesson", "Open the course and play the video here. Supported videos save your place as you watch."],
@@ -29,12 +31,12 @@ export function Guide({ authenticated = false }: { authenticated?: boolean }) {
   return (
     <section id="how-it-works" className={authenticated ? "guide-page" : "landing-guide"}>
       <div className="guide-heading">
-        <h1 className={authenticated ? "page-title" : "landing-section-title"}>How it works</h1>
+        <Heading className={authenticated ? "page-title" : "landing-section-title"}>How it works</Heading>
         {authenticated && <Link href="/add-course" className="action">Add a course</Link>}
       </div>
       <div className="guide-grid">
         <ol className="guide-steps">{steps.map(([title, detail], index) => (
-          <li key={title}><span aria-hidden="true">{index + 1}</span><div><h2>{title}</h2><p>{detail}</p></div></li>
+          <li key={title}><span aria-hidden="true">{index + 1}</span><div><StepHeading>{title}</StepHeading><p>{detail}</p></div></li>
         ))}</ol>
         {authenticated && <ProductPreview />}
       </div>

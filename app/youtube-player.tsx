@@ -126,7 +126,6 @@ export function YouTubePlayer({ lesson, position, save }: {
     <div>
       <div ref={container} hidden={failed || !lesson.embeddable} className="aspect-video overflow-hidden rounded-xl bg-slate-950" />
       {(failed || !lesson.embeddable) && <p className="p-4 text-slate-700">Embedded playback is unavailable for this video.</p>}
-      <a className="mt-3 inline-block text-sm font-semibold text-indigo-700" href={`https://www.youtube.com/watch?v=${lesson.videoId}`} target="_blank" rel="noreferrer">Open on YouTube</a>
     </div>
   );
 }

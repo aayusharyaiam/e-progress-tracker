@@ -50,7 +50,9 @@ export function SignIn({ estimates }: { estimates: boolean }) {
       const { displayName } = await accountFetch<{ displayName: string | null }>(account, path, { signal });
       if (signal.aborted) return;
       if (displayName) return setName(displayName);
-      if (!account.providerData.some(({ providerId }) => providerId === "google.com")) return setNeedsName(true);
+      const { signInProvider } = await account.getIdTokenResult();
+      if (signal.aborted) return;
+      if (signInProvider !== "google.com") return setNeedsName(true);
       const profile = await accountFetch<{ displayName: string }>(account, path, { method: "PUT", body: "{}", signal });
       if (!signal.aborted) setName(profile.displayName);
     }

@@ -1,20 +1,21 @@
+import Link from "next/link";
+import { lessonPath } from "../lib/workspace";
 import { courseStats, durationEstimates, formatTime, type Lesson, type LessonProgress } from "../lib/course.ts";
 
-export function CourseDashboard({ lessons, progress, estimates, selected, select }: {
+export function CourseDashboard({ courseId, lessons, progress, estimates }: {
+  courseId: string;
   lessons: Lesson[];
   progress: LessonProgress[];
   estimates: boolean;
-  selected: string | null;
-  select(id: string): void;
 }) {
   const { completed, remaining, byLesson } = courseStats(lessons, progress);
   const percent = lessons.length ? Math.round(completed / lessons.length * 100) : 0;
   const duration = estimates ? durationEstimates(lessons, progress) : null;
 
   return (
-    <div className="mt-8 grid gap-4 xl:grid-cols-[minmax(15rem,0.75fr)_minmax(0,1.25fr)]">
+    <div className="course-dashboard">
       <section className="panel p-5" aria-labelledby="course-progress">
-        <h3 id="course-progress" className="text-lg font-semibold">Course progress</h3>
+        <h2 id="course-progress" className="text-lg font-semibold">Course progress</h2>
         <div className="mt-5 flex items-center gap-5">
           <div className="progress-ring" style={{ background: `conic-gradient(var(--accent) ${percent}%, var(--line) 0)` }} aria-hidden="true">
             <span>{percent}%</span>
@@ -44,17 +45,17 @@ export function CourseDashboard({ lessons, progress, estimates, selected, select
         <p className="muted mt-4 text-sm">Completion is based on your activity in E-Progress Tracker.</p>
       </section>
       <section className="panel p-5" aria-labelledby="remaining-lessons">
-        <h3 id="remaining-lessons" className="text-lg font-semibold">Remaining lessons</h3>
+        <h2 id="remaining-lessons" className="text-lg font-semibold">Remaining lessons</h2>
         {remaining.length === 0 ? <p className="muted mt-3">{lessons.length ? "You’ve completed all lessons." : "No lessons are available."}</p> :
           <ol className="mt-3 max-h-80 space-y-2 overflow-y-auto">
             {remaining.map((lesson) => {
               const position = byLesson.get(lesson.id)?.position ?? 0;
               return <li key={lesson.id}>
-                <button type="button" onClick={() => select(lesson.id)} aria-current={lesson.id === selected ? "true" : undefined} className="lesson-row">
+                <Link href={lessonPath(courseId, lesson.id)} className="lesson-row">
                   <span className="min-w-0 break-words">{lesson.title}</span>
                   {position > 0 && <span className="muted block text-sm">In progress · {formatTime(position)}</span>}
                   {position === 0 && lesson.duration !== null && <span className="muted block text-sm">{formatTime(lesson.duration)}</span>}
-                </button>
+                </Link>
               </li>;
             })}
           </ol>}

@@ -10,18 +10,26 @@ function failure(error: unknown) {
   return Response.json({ error: "The course library is temporarily unavailable." }, { status: 503 });
 }
 
-type SavedCourse = Pick<Course, "id" | "sourceId" | "kind" | "lastPlayedAt">;
+type SavedCourse = Pick<Course, "id" | "sourceId" | "kind" | "lastPlayedAt" | "resumeLessonId">;
 
 export async function GET(request: Request) {
   try {
     const { uid } = await requireAccount(request);
     const sql = database();
     const rows = await sql`SELECT c.id, c.source_id AS "sourceId", c.kind,
-      (SELECT max(p.last_played_at) FROM lesson_progress p WHERE p.course_id = c.id) AS "lastPlayedAt"
-      FROM courses c WHERE c.firebase_uid = ${uid} ORDER BY c.imported_at DESC` as SavedCourse[];
+      previous.last_played_at AS "lastPlayedAt",
+      CASE WHEN NOT previous.completed THEN previous.lesson_id END AS "resumeLessonId"
+      FROM courses c
+      LEFT JOIN LATERAL (
+        SELECT p.last_played_at, p.lesson_id, p.completed FROM lesson_progress p
+        WHERE p.course_id = c.id AND p.last_played_at IS NOT NULL ORDER BY p.last_played_at DESC, p.lesson_id LIMIT 1
+      ) previous ON true
+      WHERE c.firebase_uid = ${uid} ORDER BY c.imported_at DESC, c.id` as SavedCourse[];
     const courses = await Promise.all(rows.map(async (course) => {
       try {
-        return { ...course, ...await courseMetadata({ kind: course.kind, id: course.sourceId }) };
+        const metadata = await courseMetadata({ kind: course.kind, id: course.sourceId });
+        const resumeLessonId = metadata.lessons.some(({ id }) => id === course.resumeLessonId) ? course.resumeLessonId : null;
+        return { ...course, ...metadata, resumeLessonId };
       } catch (error) {
         const unavailable = error instanceof YouTubeMissing;
         return { ...course, title: unavailable ? "Unavailable YouTube course" : "YouTube metadata unavailable", lessons: [] };

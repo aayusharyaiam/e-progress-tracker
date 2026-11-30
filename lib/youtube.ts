@@ -4,7 +4,14 @@ export class YouTubeMissing extends Error {}
 
 type Video = {
   id: string;
-  snippet?: { title: string; liveBroadcastContent?: string };
+  snippet?: {
+    title: string;
+    liveBroadcastContent?: string;
+    channelId?: string;
+    channelTitle?: string;
+    thumbnails?: { medium?: { url: string }; default?: { url: string } };
+  };
+  statistics?: { likeCount?: string; viewCount?: string };
   contentDetails?: { duration: string };
   status?: { embeddable?: boolean; madeForKids?: boolean; privacyStatus?: string };
 };
@@ -36,12 +43,19 @@ function toLesson(id: string, videoId: string, video?: Video): Lesson {
     duration: available && onDemand ? durationSeconds(video.contentDetails?.duration) : null,
     embeddable,
     trackingAllowed: embeddable && onDemand && video.status?.madeForKids === false,
+    ...(available ? {
+      channelId: video.snippet?.channelId,
+      channelTitle: video.snippet?.channelTitle,
+      thumbnail: video.snippet?.thumbnails?.medium?.url ?? video.snippet?.thumbnails?.default?.url,
+      likes: video.statistics?.likeCount,
+      views: video.statistics?.viewCount,
+    } : {}),
   };
 }
 
 export async function importYouTube(source: Source): Promise<Pick<Course, "title" | "lessons">> {
   async function videos(ids: string[]) {
-    return (await fetchCollection<Video>("videos", { part: "snippet,contentDetails,status", id: ids.join(",") })).items;
+    return (await fetchCollection<Video>("videos", { part: "snippet,contentDetails,status,statistics", id: ids.join(",") })).items;
   }
 
   if (source.kind === "video") {

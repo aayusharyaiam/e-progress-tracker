@@ -57,7 +57,11 @@ test("validates standalone videos and shares concurrent metadata requests", asyn
   t.mock.method(globalThis, "fetch", async () => {
     requests++;
     return Response.json({ items: [{
-      id: "standalone1", snippet: { title: "One-shot lecture", liveBroadcastContent: "none" },
+      id: "standalone1", snippet: {
+        title: "One-shot lecture", liveBroadcastContent: "none",
+        channelId: "UCcreator", channelTitle: "Course creator", thumbnails: { medium: { url: "https://i.ytimg.com/fixture.jpg" } },
+      },
+      statistics: { likeCount: "90", viewCount: "800" },
       contentDetails: { duration: "PT1H30M" }, status: { embeddable: true, madeForKids: false },
     }] });
   });
@@ -66,4 +70,8 @@ test("validates standalone videos and shares concurrent metadata requests", asyn
   assert.equal(requests, 1);
   assert.deepEqual(first, second);
   assert.equal(first.lessons[0]?.duration, 5400);
+  assert.equal(first.lessons[0]?.channelTitle, "Course creator");
+  assert.equal(first.lessons[0]?.thumbnail, "https://i.ytimg.com/fixture.jpg");
+  assert.equal(first.lessons[0]?.likes, "90");
+  assert.equal(first.lessons[0]?.views, "800");
 });
