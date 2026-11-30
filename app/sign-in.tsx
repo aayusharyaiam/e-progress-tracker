@@ -6,7 +6,7 @@ import {
   createUserWithEmailAndPassword, GoogleAuthProvider, onAuthStateChanged,
   signInWithEmailAndPassword, signInWithPopup, signOut, type User,
 } from "firebase/auth";
-import { browserAuth } from "../lib/firebase-client";
+import { browserAuth, initializeBrowserAuth } from "../lib/firebase-client";
 import { accountFetch } from "../lib/account-client";
 import { Workspace } from "./workspace";
 import { aboutPath, Brand, PublicLayout } from "./navigation";
@@ -27,16 +27,19 @@ export function SignIn({ estimates }: { estimates: boolean }) {
   useEffect(() => {
     let active = true;
     let unsubscribe: (() => void) | undefined;
-    void Promise.resolve().then(() => {
+    void initializeBrowserAuth().then((auth) => {
       if (!active) return;
-      unsubscribe = onAuthStateChanged(browserAuth(), (account) => {
+      unsubscribe = onAuthStateChanged(auth, (account) => {
         setUser(account);
         setName("");
         setNeedsName(false);
         setReady(true);
       });
-    }).catch(() => {
-      if (active) setMessage("Sign-in requires Firebase web configuration.");
+    }).catch((error: unknown) => {
+      if (!active) return;
+      setMessage(error instanceof Error && error.name === "Error" && error.message.startsWith("Sign-in is unavailable")
+        ? error.message
+        : "Firebase sign-in couldn’t start. Refresh to try again.");
     });
     return () => {
       active = false;
@@ -83,6 +86,7 @@ export function SignIn({ estimates }: { estimates: boolean }) {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!ready || busy) return;
     const data = new FormData(event.currentTarget);
     void run(async () => {
       const signIn = register ? createUserWithEmailAndPassword : signInWithEmailAndPassword;
