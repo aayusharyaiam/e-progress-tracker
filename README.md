@@ -79,3 +79,19 @@ Redesign verification passed lint, TypeScript, seven automated cases, and the pr
 The public About the Developer page is available at `/about`. The public header and footer link to it, and signed-in users can open it from the workspace sidebar or footer. On narrow screens, both navigation menus collapse behind a hamburger button. Choosing a destination closes the menu. Escape closes it and returns focus to the toggle.
 
 The About route, mobile toggle markup, and public footers were verified in the production HTML. Lint, TypeScript, seven automated cases, and the production build passed.
+
+## Visual palette and typography
+
+| Color | Hex | Use |
+| --- | --- | --- |
+| Blackberry | `#171125` | Public page background |
+| Plum ink | `#211938` | Body text and headings |
+| Lilac mist | `#F4F1FA` | Workspace background |
+| Porcelain | `#FFFFFF` | Cards and forms |
+| Violet | `#5A3EA7` | Primary controls and chart fills |
+| Coral | `#FFAE91` | Brand accents and scroll indicator |
+| Mint | `#E3F4EE` | Success and resume surfaces |
+
+Outfit is the display font for headings and the wordmark. DM Sans is the interface and body font. Both are served locally, with their open font licenses in `app/fonts`. Shared colors are defined in `app/theme.css`.
+
+The top-edge progress bar measures page scrolling across the public site and workspace. It updates when the viewport or content height changes and hides on non-scrollable pages.
