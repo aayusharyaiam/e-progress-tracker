@@ -25,7 +25,7 @@ test("resumes the latest unfinished watch and advances after completion", () => 
 });
 
 test("calculates dashboard completion independently of durations and clamps estimates", async () => {
-  const { courseStats, durationEstimates, formatTime } = await import("../lib/course.ts");
+  const { courseStats, durationEstimates, formatTime, playbackSpeeds } = await import("../lib/course.ts");
   const lesson = { videoId: "abc", title: "Lesson", duration: 60, embeddable: true, trackingAllowed: true };
   const lessons = [{ ...lesson, id: "a" }, { ...lesson, id: "b" }, { ...lesson, id: "c", duration: null }];
   const rows = [
@@ -36,4 +36,5 @@ test("calculates dashboard completion independently of durations and clamps esti
   assert.deepEqual(courseStats(lessons, rows).remaining.map(({ id }) => id), ["b", "c"]);
   assert.deepEqual(durationEstimates(lessons, rows), { seconds: 120, average: 60, remainingSeconds: 0, unknown: 1 });
   assert.equal(formatTime(3710), "1h 1m");
+  assert.deepEqual(playbackSpeeds.map((speed) => formatTime(3600 / speed)), ["1h 0m", "48m 0s", "40m 0s", "34m 17s", "30m 0s"]);
 });

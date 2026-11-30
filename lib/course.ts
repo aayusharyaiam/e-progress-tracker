@@ -91,6 +91,8 @@ export function courseStats(lessons: Lesson[], progress: LessonProgress[]) {
   return { completed: lessons.length - remaining.length, remaining, byLesson };
 }
 
+export const playbackSpeeds = [1, 1.25, 1.5, 1.75, 2] as const;
+
 export function durationEstimates(lessons: Lesson[], progress: LessonProgress[]) {
   const { byLesson, remaining } = courseStats(lessons, progress);
   const timed = lessons.filter((lesson) => lesson.duration !== null);

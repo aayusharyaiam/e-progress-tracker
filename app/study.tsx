@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { User } from "firebase/auth";
 import { resumeLesson, type Course, type LessonProgress, type ProgressUpdate } from "../lib/course.ts";
@@ -71,17 +72,24 @@ export function Study({ user, course, lessonId, estimates, onPlayed }: { user: U
   if (!progress) return <p className="page-status" role="status">{message || "Loading course progress…"}</p>;
 
   const list = <ol className="lesson-list" aria-label="Course lessons">
-    {course.lessons.map((item, order) => (
-      <li key={item.id}>
-        <Link href={lessonPath(course.id, item.id)} aria-current={item.id === lessonId ? "page" : undefined} className="lesson-list-item">
-          <span className="lesson-index">{order + 1}</span>
-          <span className="course-text">
-            <strong>{item.title}</strong>
-            <small>{[item.duration !== null && formatTime(item.duration), rows.get(item.id)?.completed ? "Completed" : (rows.get(item.id)?.position ?? 0) > 0 ? "In progress" : null].filter(Boolean).join(" · ")}</small>
-          </span>
-        </Link>
-      </li>
-    ))}
+    {course.lessons.map((item) => {
+      const saved = rows.get(item.id);
+      const status = saved?.completed ? "Completed" : (saved?.position ?? 0) > 0 ? "In progress" : null;
+      const caption = [item.duration !== null && formatTime(item.duration), status].filter(Boolean).join(" · ");
+      return (
+        <li key={item.id}>
+          <Link href={lessonPath(course.id, item.id)} aria-current={item.id === lessonId ? "page" : undefined} className="lesson-list-item">
+            <span className="lesson-thumbnail" aria-hidden="true">
+              {item.thumbnail ? <Image src={item.thumbnail} alt="" fill sizes="(max-width: 428px) 74px, 96px" unoptimized /> : "▶"}
+            </span>
+            <span className="course-text">
+              <strong>{item.title}</strong>
+              {caption && <small>{caption}</small>}
+            </span>
+          </Link>
+        </li>
+      );
+    })}
   </ol>;
 
   if (!lessonId) return (
@@ -97,7 +105,7 @@ export function Study({ user, course, lessonId, estimates, onPlayed }: { user: U
         </Link>}
       </header>
       {message && <p role="status" className="inline-error">{message}</p>}
-      <CourseDashboard courseId={course.id} lessons={course.lessons} progress={progress} estimates={estimates} />
+      <CourseDashboard lessons={course.lessons} progress={progress} estimates={estimates} />
       {!!course.lessons.length && <section className="panel lesson-panel"><h2>All lessons</h2>{list}</section>}
     </div>
   );
@@ -109,7 +117,7 @@ export function Study({ user, course, lessonId, estimates, onPlayed }: { user: U
       <header className="page-heading">
         <Link href={coursePath(course.id)} className="text-link">Course overview</Link>
         <h1 ref={playerHeading} tabIndex={-1} className="lesson-title">{lesson.title}</h1>
-        <p>{course.title} · Lesson {index + 1} of {course.lessons.length}</p>
+        <p>{course.title}</p>
       </header>
       {message && <p role="status" className="inline-error">{message}</p>}
       <div className="lesson-layout">

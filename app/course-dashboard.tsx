@@ -1,65 +1,50 @@
-import Link from "next/link";
-import { lessonPath } from "../lib/workspace";
-import { courseStats, durationEstimates, formatTime, type Lesson, type LessonProgress } from "../lib/course.ts";
+import { courseStats, durationEstimates, formatTime, playbackSpeeds, type Lesson, type LessonProgress } from "../lib/course";
 
-export function CourseDashboard({ courseId, lessons, progress, estimates }: {
-  courseId: string;
+export function CourseDashboard({ lessons, progress, estimates }: {
   lessons: Lesson[];
   progress: LessonProgress[];
   estimates: boolean;
 }) {
-  const { completed, remaining, byLesson } = courseStats(lessons, progress);
-  const percent = lessons.length ? Math.round(completed / lessons.length * 100) : 0;
+  const { completed, remaining } = courseStats(lessons, progress);
+  const completedShare = lessons.length ? completed / lessons.length * 100 : 0;
   const duration = estimates ? durationEstimates(lessons, progress) : null;
+  const knownDuration = duration && duration.unknown < lessons.length;
 
   return (
-    <div className="course-dashboard">
-      <section className="panel p-5" aria-labelledby="course-progress">
-        <h2 id="course-progress" className="text-lg font-semibold">Course progress</h2>
-        <div className="mt-5 flex items-center gap-5">
-          <div className="progress-ring" style={{ background: `conic-gradient(var(--accent) ${percent}%, var(--line) 0)` }} aria-hidden="true">
-            <span>{percent}%</span>
-          </div>
-          <div>
-            <p className="font-semibold">{completed} complete</p>
-            <p className="muted">{remaining.length} remaining</p>
-          </div>
-        </div>
-        {duration && <div className="mt-6 border-t border-[var(--line)] pt-4">
-          <dl className="grid grid-cols-2 gap-3">
-            <div><dt className="muted">Total runtime</dt><dd className="font-semibold">{formatTime(duration.seconds)}</dd></div>
-            <div><dt className="muted">Average length</dt><dd className="font-semibold">{formatTime(duration.average)}</dd></div>
-          </dl>
-          <table className="mt-4 w-full text-left text-sm">
-            <caption className="mb-2 text-left font-semibold">Watch time estimates</caption>
-            <thead className="muted"><tr><th scope="col">Speed</th><th scope="col">Total</th><th scope="col">Remaining</th></tr></thead>
-            <tbody>{[1, 1.5, 1.75].map((speed) => <tr key={speed}>
-              <th scope="row" className="py-1">{speed}×</th>
-              <td>{formatTime(duration.seconds / speed)}</td>
-              <td>{formatTime(duration.remainingSeconds / speed)}</td>
-            </tr>)}</tbody>
-          </table>
-          {duration.unknown > 0 && <p className="muted mt-2 text-sm">{duration.unknown} {duration.unknown === 1 ? "lesson has" : "lessons have"} no known duration.</p>}
-          <p className="muted mt-2 text-sm">Estimates calculated by E-Progress Tracker.</p>
-        </div>}
-        <p className="muted mt-4 text-sm">Completion is based on your activity in E-Progress Tracker.</p>
-      </section>
-      <section className="panel p-5" aria-labelledby="remaining-lessons">
-        <h2 id="remaining-lessons" className="text-lg font-semibold">Remaining lessons</h2>
-        {remaining.length === 0 ? <p className="muted mt-3">{lessons.length ? "You’ve completed all lessons." : "No lessons are available."}</p> :
-          <ol className="mt-3 max-h-80 space-y-2 overflow-y-auto">
-            {remaining.map((lesson) => {
-              const position = byLesson.get(lesson.id)?.position ?? 0;
-              return <li key={lesson.id}>
-                <Link href={lessonPath(courseId, lesson.id)} className="lesson-row">
-                  <span className="min-w-0 break-words">{lesson.title}</span>
-                  {position > 0 && <span className="muted block text-sm">In progress · {formatTime(position)}</span>}
-                  {position === 0 && lesson.duration !== null && <span className="muted block text-sm">{formatTime(lesson.duration)}</span>}
-                </Link>
-              </li>;
-            })}
-          </ol>}
-      </section>
-    </div>
+    <section className="panel course-dashboard" aria-labelledby="course-progress">
+      <header className="course-dashboard-heading">
+        <h2 id="course-progress">Course progress</h2>
+        <p>{completed} of {lessons.length} lessons complete</p>
+      </header>
+      <div className="completion-chart">
+        <div className="completion-pie" style={{
+          background: lessons.length
+            ? `conic-gradient(var(--accent) 0 ${completedShare}%, var(--chart-remaining) ${completedShare}% 100%)`
+            : "var(--line)",
+        }} aria-hidden="true" />
+        <dl className="completion-legend">
+          <div><dt><span className="legend-swatch legend-completed" aria-hidden="true" />Completed</dt><dd>{completed}</dd></div>
+          <div><dt><span className="legend-swatch legend-remaining" aria-hidden="true" />Remaining</dt><dd>{remaining.length}</dd></div>
+        </dl>
+      </div>
+      {knownDuration && <section className="playlist-stats" aria-labelledby="playlist-stats">
+        <h3 id="playlist-stats">Playlist stats</h3>
+        <dl className="runtime-stats">
+          <div><dt>Total video length</dt><dd>{formatTime(duration.seconds)}</dd></div>
+          <div><dt>Average video length</dt><dd>{formatTime(duration.average)}</dd></div>
+        </dl>
+        <table className="speed-estimates">
+          <caption>Estimated watch time</caption>
+          <thead><tr><th scope="col">Playback speed</th><th scope="col">Full course</th><th scope="col">Time left</th></tr></thead>
+          <tbody>{playbackSpeeds.map((speed) => <tr key={speed}>
+            <th scope="row">{speed}×</th>
+            <td>{formatTime(duration.seconds / speed)}</td>
+            <td>{formatTime(duration.remainingSeconds / speed)}</td>
+          </tr>)}</tbody>
+        </table>
+        {duration.unknown > 0 && <p className="muted text-sm">{duration.unknown} {duration.unknown === 1 ? "video has" : "videos have"} no known duration.</p>}
+        <p className="muted text-sm">Estimates calculated by E-Progress Tracker.</p>
+      </section>}
+    </section>
   );
 }

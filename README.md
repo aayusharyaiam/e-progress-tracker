@@ -19,7 +19,7 @@ Use Node.js 22.18 or newer. Run `npm install`. If `.env.local` does not exist, c
 | Accounts and database | Implemented. The production build, Firebase browser sign-in and Neon profile schema passed verification. Profile reload and the optional storage round trip remain open. |
 | YouTube library | Implemented. Authenticated imports support single videos and multi-page playlists. Parser and import fixtures passed. All four migrations applied successfully to Neon. The browser import still needs a live check. |
 | Player and bookmarks | Implemented. Official YouTube playback, account-based bookmarks, and manual or automatic lesson completion. Resume and progress fixtures passed. Live browser verification is pending. |
-| Course dashboard | Implemented. Completion chart and selectable remaining lessons. Total, average, and speed-adjusted estimates are gated on YouTube approval. |
+| Course dashboard | Implemented. Completed-versus-remaining pie chart and a thumbnail lesson list. Total, average, and speed-adjusted estimates are gated on YouTube approval. |
 | UI polish and final tests | Implemented. Responsive sign-in and study workspace, reduced-motion-aware GSAP transitions and smooth navigation. |
 
 Stage 1 passed lint, TypeScript and a production build. Stage 2 also passed a production build after the dependencies were installed from the host terminal, and the built server started on port 3000.
@@ -52,7 +52,7 @@ The player uses the official YouTube embed, with its standard ads and controls. 
 
 ## Course dashboard
 
-Completion reflects the learner’s own records. Once YouTube approves the derived duration metrics for this API project, set `YOUTUBE_DERIVED_METRICS_APPROVED=true` before rebuilding to show total runtime, average lesson duration, and full and remaining time at 1×, 1.5×, and 1.75×. Estimates exclude lessons with unknown durations.
+Completion reflects the learner’s own records. Once YouTube approves the derived duration metrics for this API project, set `YOUTUBE_DERIVED_METRICS_APPROVED=true` before rebuilding to show total runtime, average lesson duration, and full and remaining time at 1×, 1.25×, 1.5×, 1.75×, and 2×. Estimates exclude lessons with unknown durations.
 
 ## Final verification
 
@@ -68,7 +68,7 @@ Visitors see the landing page, a sample workspace preview, and Google and email 
 
 ## Playlist and lesson screens
 
-A course overview shows completion and remaining lessons, plus approved watch-time estimates when enabled. Lesson pages show the YouTube creator, public likes and views, a YouTube link, previous and next lesson navigation, and the completion toggle. YouTube makes the dislike count available only to the video owner, so the app displays it as private.
+A course overview shows a completed-versus-remaining pie chart and a thumbnail list of each lesson. Approved total and average duration and speed estimates appear below Course progress when enabled. Lesson pages show the YouTube creator, public likes and views, a YouTube link, previous and next lesson navigation, and the completion toggle. YouTube makes the dislike count available only to the video owner, so the app displays it as private.
 
 The redesign uses the existing schema and credentials. The landing page and signed-in guide share an illustrative workspace preview. Browser capture was unavailable in the execution sandbox.
 
