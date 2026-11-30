@@ -8,10 +8,11 @@ import {
 } from "firebase/auth";
 import { browserAuth } from "../lib/firebase-client";
 import { Library } from "./library";
+import { Reveal } from "./motion";
 
 type Method = "email" | "phone";
-const inputClass = "rounded-xl border border-slate-300 bg-white px-4 py-3";
-const buttonClass = "rounded-xl bg-indigo-700 px-4 py-3 font-semibold text-white disabled:opacity-50";
+const inputClass = "field";
+const buttonClass = "action";
 
 export function SignIn({ estimates }: { estimates: boolean }) {
   const [user, setUser] = useState<User | null>(null);
@@ -114,10 +115,21 @@ export function SignIn({ estimates }: { estimates: boolean }) {
   }
 
   return (
-    <section aria-label="Account" className="mt-10 space-y-4">
+    <section id="account" aria-label="Account">
+      {!user && <div className="welcome">
+        <div className="welcome-copy">
+          <p className="welcome-label">Your YouTube study workspace</p>
+          <h1>Pick up where you left off.</h1>
+          <p className="welcome-description">Save playlists and one-shot lectures, see what’s left, and resume from your last bookmark.</p>
+        </div>
+      </div>}
+      {!ready && !message && <p role="status" className="muted mt-6">Loading your workspace…</p>}
       {ready && (user ? (
         <>
-          <p>{name ? `Signed in as ${name}` : "Signed in"}</p>
+          <div className="account-bar">
+            <p>{name ? `Signed in as ${name}` : "Signed in"}</p>
+            <button type="button" className="header-link" disabled={busy} onClick={() => void run(() => signOut(browserAuth()))}>Sign out</button>
+          </div>
           {needsName && (
             <form className="grid gap-3" onSubmit={(event) => {
               event.preventDefault();
@@ -133,16 +145,16 @@ export function SignIn({ estimates }: { estimates: boolean }) {
               <button className={buttonClass} disabled={busy}>Save name</button>
             </form>
           )}
-          <button type="button" className="font-semibold text-indigo-700" disabled={busy} onClick={() => void run(() => signOut(browserAuth()))}>Sign out</button>
           {name && <Library key={user.uid} user={user} estimates={estimates} />}
         </>
       ) : (
-        <>
-          <div className="flex flex-wrap gap-3">
+        <Reveal className="panel signin-panel">
+          <h2 className="text-2xl font-semibold">Sign in to your library</h2>
+          <div className="social-actions">
             <button type="button" className={inputClass} disabled={busy} onClick={() => void run(() => signInWithPopup(browserAuth(), new GoogleAuthProvider()))}>Continue with Google</button>
             <button type="button" className={inputClass} disabled={busy} onClick={() => void run(() => signInWithPopup(browserAuth(), new FacebookAuthProvider()))}>Continue with Facebook</button>
           </div>
-          <div className="flex gap-4">
+          <div className="method-tabs">
             <button type="button" disabled={busy} aria-pressed={method === "email"} onClick={() => setMethod("email")}>Email</button>
             <button type="button" disabled={busy} aria-pressed={method === "phone"} onClick={() => setMethod("phone")}>Phone</button>
           </div>
@@ -158,7 +170,7 @@ export function SignIn({ estimates }: { estimates: boolean }) {
             <button className={buttonClass} disabled={busy}>{method === "email" ? register ? "Create account" : "Sign in" : confirmation ? "Verify code" : "Send code"}</button>
           </form>
           {method === "email" && <button type="button" className="font-semibold text-indigo-700" disabled={busy} onClick={() => setRegister(!register)}>{register ? "Use an existing account" : "Create an account"}</button>}
-        </>
+        </Reveal>
       ))}
       <div id="phone-captcha" />
       {message && <p role="status" className="text-slate-700">{message}</p>}

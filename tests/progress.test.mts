@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseProgress, resumeLesson, type Lesson, type LessonProgress } from "../lib/course.mts";
+import { parseProgress, resumeLesson, type Lesson, type LessonProgress } from "../lib/course.ts";
 
 test("validates timestamps, positions, and manual completion separately", () => {
   const input = { lessonId: "lesson", observedAt: 12345 };
@@ -25,7 +25,7 @@ test("resumes the latest unfinished watch and advances after completion", () => 
 });
 
 test("calculates dashboard completion independently of durations and clamps estimates", async () => {
-  const { courseStats, durationEstimates, formatTime } = await import("../lib/course.mts");
+  const { courseStats, durationEstimates, formatTime } = await import("../lib/course.ts");
   const lesson = { videoId: "abc", title: "Lesson", duration: 60, embeddable: true, trackingAllowed: true };
   const lessons = [{ ...lesson, id: "a" }, { ...lesson, id: "b" }, { ...lesson, id: "c", duration: null }];
   const rows = [

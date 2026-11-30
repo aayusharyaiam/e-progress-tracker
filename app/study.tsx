@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { User } from "firebase/auth";
-import { resumeLesson, type Course, type LessonProgress, type ProgressUpdate } from "../lib/course.mts";
+import { resumeLesson, type Course, type LessonProgress, type ProgressUpdate } from "../lib/course.ts";
 import { accountFetch } from "../lib/account-client";
 import { YouTubePlayer } from "./youtube-player";
 import { CourseDashboard } from "./course-dashboard";
 
-export function Study({ user, course, estimates }: { user: User; course: Course; estimates: boolean }) {
+export function Study({ user, course, estimates, onPlayed }: { user: User; course: Course; estimates: boolean; onPlayed(time: string): void }) {
   const [progress, setProgress] = useState<LessonProgress[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -43,10 +43,11 @@ export function Study({ user, course, estimates }: { user: User; course: Course;
         const row = await accountFetch<LessonProgress>(user, path, { method: "POST", body, keepalive: true });
         if ((applied.current.get(row.lessonId) ?? 0) > observedAt) return;
         applied.current.set(row.lessonId, observedAt);
+        if (row.lastPlayedAt) onPlayed(row.lastPlayedAt);
         setProgress((rows) => [...(rows ?? []).filter((item) => item.lessonId !== row.lessonId), row]);
         setMessage("");
       } catch {
-        setMessage("Progress couldn’t sync. Leave the player open to try again.");
+        setMessage("Progress couldn’t sync. Play or pause again to retry.");
       }
     })();
   }

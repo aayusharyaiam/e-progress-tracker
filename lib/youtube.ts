@@ -1,4 +1,4 @@
-import { durationSeconds, type Course, type Lesson, type Source } from "./course.mts";
+import { durationSeconds, type Course, type Lesson, type Source } from "./course.ts";
 
 export class YouTubeMissing extends Error {}
 
@@ -71,4 +71,27 @@ export async function importYouTube(source: Source): Promise<Pick<Course, "title
     pageToken = page.nextPageToken ?? "";
   } while (pageToken);
   return { title: playlist.snippet.title, lessons };
+}
+
+const metadataCache = new Map<string, { expires: number; data: Promise<Pick<Course, "title" | "lessons">> }>();
+
+export function courseMetadata(source: Source) {
+  const key = `${source.kind}:${source.id}`;
+  const now = Date.now();
+  const cached = metadataCache.get(key);
+  if (cached && cached.expires > now) return cached.data;
+
+  for (const [id, entry] of metadataCache) {
+    if (entry.expires <= now) metadataCache.delete(id);
+  }
+  if (metadataCache.size >= 128) {
+    const oldest = metadataCache.keys().next().value;
+    if (oldest) metadataCache.delete(oldest);
+  }
+  const data = importYouTube(source).catch((error: unknown) => {
+    if (metadataCache.get(key)?.data === data) metadataCache.delete(key);
+    throw error;
+  });
+  metadataCache.set(key, { expires: now + 15 * 60 * 1000, data });
+  return data;
 }

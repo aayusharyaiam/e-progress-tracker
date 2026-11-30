@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import type { Lesson } from "../lib/course.mts";
+import type { Lesson } from "../lib/course.ts";
 
 type Player = { getCurrentTime(): number; destroy(): void };
 type PlayerApi = {

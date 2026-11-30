@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
-import { database } from "../lib/db.mts";
+import { database } from "../lib/db.ts";
 import { objectStorage } from "../lib/storage.mts";
 
 async function checkPostgres() {

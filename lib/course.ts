@@ -15,6 +15,7 @@ export type Course = {
   kind: Source["kind"];
   title: string;
   lessons: Lesson[];
+  lastPlayedAt?: string | null;
 };
 
 export function parseSource(input: string): Source | null {

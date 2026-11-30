@@ -1,5 +1,5 @@
 import { requireAccount, Unauthorized } from "../../../lib/account";
-import { database } from "../../../lib/db.mts";
+import { database } from "../../../lib/db.ts";
 
 export const runtime = "nodejs";
 

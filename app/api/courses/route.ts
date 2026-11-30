@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { requireAccount, Unauthorized } from "../../../lib/account";
-import { parseSource } from "../../../lib/course.mts";
-import { database } from "../../../lib/db.mts";
-import { importYouTube, YouTubeMissing } from "../../../lib/youtube.mts";
+import { parseSource, type Course } from "../../../lib/course.ts";
+import { database } from "../../../lib/db.ts";
+import { courseMetadata, YouTubeMissing } from "../../../lib/youtube.ts";
 
 function failure(error: unknown) {
   if (error instanceof Unauthorized) return Response.json({ error: "Sign in to continue." }, { status: 401 });
@@ -10,12 +10,24 @@ function failure(error: unknown) {
   return Response.json({ error: "The course library is temporarily unavailable." }, { status: 503 });
 }
 
+type SavedCourse = Pick<Course, "id" | "sourceId" | "kind" | "lastPlayedAt">;
+
 export async function GET(request: Request) {
   try {
     const { uid } = await requireAccount(request);
     const sql = database();
-    return Response.json(await sql`SELECT id, source_id AS "sourceId", kind, title, lessons FROM courses
-      WHERE firebase_uid = ${uid} ORDER BY imported_at DESC`);
+    const rows = await sql`SELECT c.id, c.source_id AS "sourceId", c.kind,
+      (SELECT max(p.last_played_at) FROM lesson_progress p WHERE p.course_id = c.id) AS "lastPlayedAt"
+      FROM courses c WHERE c.firebase_uid = ${uid} ORDER BY c.imported_at DESC` as SavedCourse[];
+    const courses = await Promise.all(rows.map(async (course) => {
+      try {
+        return { ...course, ...await courseMetadata({ kind: course.kind, id: course.sourceId }) };
+      } catch (error) {
+        const unavailable = error instanceof YouTubeMissing;
+        return { ...course, title: unavailable ? "Unavailable YouTube course" : "YouTube metadata unavailable", lessons: [] };
+      }
+    }));
+    return Response.json(courses);
   } catch (error) {
     return failure(error);
   }
@@ -29,16 +41,12 @@ export async function POST(request: Request) {
     if (!source) return Response.json({ error: "Paste a valid YouTube playlist or video link." }, { status: 400 });
 
     const sql = database();
-    const [existing] = await sql`SELECT id, source_id AS "sourceId", kind, title, lessons FROM courses
-      WHERE firebase_uid = ${uid} AND kind = ${source.kind} AND source_id = ${source.id}`;
-    if (existing) return Response.json(existing);
-
-    const imported = await importYouTube(source);
-    const [course] = await sql`INSERT INTO courses (id, firebase_uid, source_id, kind, title, lessons)
-      VALUES (${randomUUID()}, ${uid}, ${source.id}, ${source.kind}, ${imported.title}, ${JSON.stringify(imported.lessons)}::jsonb)
+    const imported = await courseMetadata(source);
+    const [course] = await sql`INSERT INTO courses (id, firebase_uid, source_id, kind)
+      VALUES (${randomUUID()}, ${uid}, ${source.id}, ${source.kind})
       ON CONFLICT (firebase_uid, kind, source_id) DO UPDATE SET source_id = EXCLUDED.source_id
-      RETURNING id, source_id AS "sourceId", kind, title, lessons`;
-    return Response.json(course, { status: 201 });
+      RETURNING id, source_id AS "sourceId", kind`;
+    return Response.json({ ...course, ...imported }, { status: 201 });
   } catch (error) {
     return failure(error);
   }

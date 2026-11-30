@@ -1,5 +1,5 @@
 import { readdir, readFile } from "node:fs/promises";
-import { database } from "../lib/db.mts";
+import { database } from "../lib/db.ts";
 
 const directory = new URL("../db/", import.meta.url);
 const url = process.env.DATABASE_URL_UNPOOLED;

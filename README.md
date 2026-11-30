@@ -4,7 +4,7 @@ A study library for YouTube playlists and standalone lectures, with account-base
 
 ## Local setup
 
-Use Node.js 22.18 or newer. Run `npm install`, copy `.env.example` to `.env.local`, then run `npm run dev`. Next.js serves the app at http://localhost:3000.
+Use Node.js 22.18 or newer. Run `npm install`. If `.env.local` does not exist, create it from `.env.example` and fill it in. Apply the migrations with `npm run db:migrate`, then run `npm run dev`. Next.js serves the app at http://localhost:3000.
 
 - Copy the Firebase web API key, auth domain, project ID and app ID from the Firebase Console into the corresponding public variables.
 - Set `GOOGLE_APPLICATION_CREDENTIALS` to the absolute path of a Firebase Admin service account JSON stored outside this checkout.
@@ -20,7 +20,7 @@ Use Node.js 22.18 or newer. Run `npm install`, copy `.env.example` to `.env.loca
 | YouTube library | Implemented. Authenticated imports support single videos and multi-page playlists. Parser and import fixtures passed. The live import awaits the course migration and network access. |
 | Player and bookmarks | Implemented. Official YouTube playback, account-based bookmarks, and manual or automatic lesson completion. Resume and progress fixtures passed. Live browser verification is pending. |
 | Course dashboard | Implemented. Completion chart and selectable remaining lessons. Total, average, and speed-adjusted estimates are gated on YouTube approval. |
-| UI polish and final tests | Pending. |
+| UI polish and final tests | Implemented. Responsive sign-in and study workspace, reduced-motion-aware GSAP transitions and smooth navigation. |
 
 Stage 1 passed lint, TypeScript and a production build. Stage 2 also passed a production build after the dependencies were installed from the host terminal, and the built server started on port 3000.
 
@@ -44,7 +44,7 @@ The deploy flag preserves the local credentials. The storage check uploads a tem
 
 ## Course library
 
-Run `npm run db:migrate` against the intended Neon branch before opening the library. The app accepts YouTube video and playlist URLs, preserves playlist order and repeat entries, and adds a given source once per account. YouTube metadata is requested with the server-side `YOUTUBE_API_KEY`.
+Run `npm run db:migrate` against the intended Neon branch before opening the library. The app accepts YouTube video and playlist URLs, preserves playlist order and repeat entries, and adds a given source once per account. YouTube metadata is fetched with the server-side `YOUTUBE_API_KEY` and cached briefly in memory. Neon stores the saved source and learner progress.
 
 ## Playback and bookmarks
 
@@ -53,3 +53,11 @@ The player uses the official YouTube embed, with its standard ads and controls. 
 ## Course dashboard
 
 Completion reflects the learner’s own records. Once YouTube approves the derived duration metrics for this API project, set `YOUTUBE_DERIVED_METRICS_APPROVED=true` before rebuilding to show total runtime, average lesson duration, and full and remaining time at 1×, 1.5×, and 1.75×. Estimates exclude lessons with unknown durations.
+
+## Final verification
+
+Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`. The automated fixtures cover video links, multi-page playlists, duplicate entries, unavailable and restricted lessons, bookmark validation, resume selection, and dashboard calculations.
+
+For a live browser check, apply all migrations to the intended Neon branch using `npm run db:migrate` and start the new build with `npm run start`. Sign in, add a public playlist and a standalone lecture, play part of a lesson, and verify the bookmark resumes after clearing browser data and signing in again. Mark a lesson complete and check that it leaves the remaining list. With another account, verify that the first account’s courses and progress are absent.
+
+The feature build passed lint, TypeScript, six fixture tests, and the production build. All six built API handlers rejected unauthenticated requests with HTTP 401. This session could not reach the live services or bind a local port, so the new migrations and the browser import, playback, and resume flow still need a live run.

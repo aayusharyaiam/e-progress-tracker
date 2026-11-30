@@ -1,4 +1,4 @@
-import { courseStats, durationEstimates, formatTime, type Lesson, type LessonProgress } from "../lib/course.mts";
+import { courseStats, durationEstimates, formatTime, type Lesson, type LessonProgress } from "../lib/course.ts";
 
 export function CourseDashboard({ lessons, progress, estimates, selected, select }: {
   lessons: Lesson[];

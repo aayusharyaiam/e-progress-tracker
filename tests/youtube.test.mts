@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseSource, durationSeconds } from "../lib/course.mts";
-import { importYouTube } from "../lib/youtube.mts";
+import { parseSource, durationSeconds } from "../lib/course.ts";
+import { importYouTube } from "../lib/youtube.ts";
 
 test("accepts YouTube video and playlist URLs and rejects other hosts", () => {
   const video = "dQw4w9WgXcQ";
@@ -43,4 +43,27 @@ test("imports all playlist pages, preserves repeated entries, and limits trackin
   assert.deepEqual(course.lessons.map(({ id, duration, trackingAllowed }) => [id, duration, trackingAllowed]), [
     ["first", 600, true], ["repeat", 600, true], ["kids", 600, false], ["removed", null, false],
   ]);
+});
+
+test("validates standalone videos and shares concurrent metadata requests", async (t) => {
+  const { courseMetadata } = await import("../lib/youtube.ts");
+  const oldKey = process.env.YOUTUBE_API_KEY;
+  process.env.YOUTUBE_API_KEY = "fixture-key";
+  t.after(() => {
+    if (oldKey === undefined) delete process.env.YOUTUBE_API_KEY;
+    else process.env.YOUTUBE_API_KEY = oldKey;
+  });
+  let requests = 0;
+  t.mock.method(globalThis, "fetch", async () => {
+    requests++;
+    return Response.json({ items: [{
+      id: "standalone1", snippet: { title: "One-shot lecture", liveBroadcastContent: "none" },
+      contentDetails: { duration: "PT1H30M" }, status: { embeddable: true, madeForKids: false },
+    }] });
+  });
+  const source = { kind: "video", id: "standalone1" } as const;
+  const [first, second] = await Promise.all([courseMetadata(source), courseMetadata(source)]);
+  assert.equal(requests, 1);
+  assert.deepEqual(first, second);
+  assert.equal(first.lessons[0]?.duration, 5400);
 });
