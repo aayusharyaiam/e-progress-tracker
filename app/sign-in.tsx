@@ -9,7 +9,7 @@ import {
 import { browserAuth } from "../lib/firebase-client";
 import { accountFetch } from "../lib/account-client";
 import { Workspace } from "./workspace";
-import { aboutPath, Brand, PublicHeader, SiteFooter } from "./navigation";
+import { aboutPath, Brand, PublicLayout } from "./navigation";
 import { AboutDeveloper } from "./about-developer";
 import { Guide, ProductPreview } from "./guide";
 
@@ -93,11 +93,9 @@ export function SignIn({ estimates }: { estimates: boolean }) {
   if (user && name) return <Workspace key={user.uid} user={user} name={name} estimates={estimates} signOut={() => void run(() => signOut(browserAuth()))} />;
 
   if (showAbout) return (
-    <div className="landing public-about">
-      <PublicHeader />
+    <PublicLayout about>
       <main className="public-about-main"><AboutDeveloper /></main>
-      <SiteFooter />
-    </div>
+    </PublicLayout>
   );
 
   if (user) return (
@@ -127,8 +125,7 @@ export function SignIn({ estimates }: { estimates: boolean }) {
   );
 
   return (
-    <div className="landing">
-      <PublicHeader />
+    <PublicLayout>
       <main>
         <section className="landing-hero">
           <div className="landing-copy">
@@ -157,7 +154,6 @@ export function SignIn({ estimates }: { estimates: boolean }) {
           </div>
         </section>
       </main>
-      <SiteFooter />
-    </div>
+    </PublicLayout>
   );
 }

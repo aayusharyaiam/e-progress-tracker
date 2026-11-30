@@ -12,9 +12,9 @@ export function ProductPreview() {
       <div className="preview-body">
         <div className="preview-title"><strong>Introduction to design</strong><span>Sample course</span></div>
         <div className="preview-player"><span aria-hidden="true">▶</span><strong>Working with color</strong></div>
-        <div className="preview-stat"><strong>Course progress</strong><span>2 of 5 complete</span><div><i /></div></div>
-        <div className="preview-lesson"><span>03</span><strong>Working with color</strong><span>In progress</span></div>
-        <div className="preview-lesson"><span>04</span><strong>Type and layout</strong><span>Up next</span></div>
+        <div className="preview-stat"><span className="preview-pie" aria-hidden="true" /><strong>Course progress</strong><span>2 of 5 complete</span></div>
+        <div className="preview-lesson"><span className="preview-thumbnail" aria-hidden="true">▶</span><strong>Working with color</strong><span>In progress</span></div>
+        <div className="preview-lesson"><span className="preview-thumbnail" aria-hidden="true">▶</span><strong>Type and layout</strong><span>Up next</span></div>
       </div>
     </div>
   );

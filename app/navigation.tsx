@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 
 export const aboutPath = "/about";
 
@@ -35,16 +35,21 @@ export function useResponsiveMenu() {
       setOpenedFor(null);
       document.getElementById(toggleId)?.focus();
     }
+    const mobile = window.matchMedia("(max-width: 52rem)");
+    const closeOnDesktop = (event: MediaQueryListEvent) => { if (!event.matches) setOpenedFor(null); };
     window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
+    mobile.addEventListener("change", closeOnDesktop);
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+      mobile.removeEventListener("change", closeOnDesktop);
+    };
   }, [open, toggleId]);
 
   return { open, toggleId, toggle: () => setOpenedFor(open ? null : pathname), close: () => setOpenedFor(null) };
 }
 
-export function PublicHeader() {
+function PublicHeader({ menu }: { menu: ReturnType<typeof useResponsiveMenu> }) {
   const pathname = usePathname();
-  const menu = useResponsiveMenu();
   return (
     <header className="landing-header">
       <Brand onClick={menu.close} />
@@ -59,6 +64,19 @@ export function PublicHeader() {
         <Link href="/#sign-in" className="secondary" onClick={menu.close}>Sign in</Link>
       </nav>
     </header>
+  );
+}
+
+export function PublicLayout({ children, about = false }: { children: ReactNode; about?: boolean }) {
+  const menu = useResponsiveMenu();
+  return (
+    <div className={about ? "landing public-about" : "landing"}>
+      <PublicHeader menu={menu} />
+      <div className="public-content" inert={menu.open}>
+        {children}
+        <SiteFooter />
+      </div>
+    </div>
   );
 }
 

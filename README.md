@@ -76,7 +76,7 @@ Redesign verification passed lint, TypeScript, seven automated cases, and the pr
 
 ## About and navigation
 
-The public About the Developer page is available at `/about`. The public header and footer link to it, and signed-in users can open it from the workspace sidebar or footer. On narrow screens, both navigation menus collapse behind a hamburger button. Choosing a destination closes the menu. Escape closes it and returns focus to the toggle.
+The public About the Developer page is available at `/about`. The public header and footer link to it, and signed-in users can open it from the workspace sidebar or footer. On narrow screens, both hamburger buttons open full-screen menus and keep the page behind them inert. On larger screens, the workspace sidebar can collapse into an icon rail. Choosing a destination closes the menu. Escape closes it and returns focus to the toggle.
 
 The About route, mobile toggle markup, and public footers were verified in the production HTML. Lint, TypeScript, seven automated cases, and the production build passed.
 
