@@ -84,13 +84,13 @@ The About route, mobile toggle markup, and public footers were verified in the p
 
 | Color | Hex | Use |
 | --- | --- | --- |
-| Blackberry | `#171125` | Public page background |
-| Plum ink | `#211938` | Body text and headings |
-| Lilac mist | `#F4F1FA` | Workspace background |
+| Midnight | `#0B1426` | Public page background |
+| Ink | `#172B43` | Body text and headings |
+| Blue mist | `#F1F5FA` | Workspace background |
 | Porcelain | `#FFFFFF` | Cards and forms |
-| Violet | `#5A3EA7` | Primary controls and chart fills |
-| Coral | `#FFAE91` | Brand accents and scroll indicator |
-| Mint | `#E3F4EE` | Success and resume surfaces |
+| Cobalt | `#2456A6` | Primary controls and chart fills |
+| Apricot | `#FFBC96` | Scroll indicator accent |
+| Mint | `#A9EDD6` | Brand and public primary action |
 
 Outfit is the display font for headings and the wordmark. DM Sans is the interface and body font. Both are served locally, with their open font licenses in `app/fonts`. Shared colors are defined in `app/theme.css`.
 
@@ -105,3 +105,14 @@ Contact tests use a mocked FormSubmit response. For a newly hosted form, confirm
 [CourseIt's creator announcement](https://www.reddit.com/r/buildinpublic/comments/1xmkmjp/i_built_courseit_paste_a_youtube_playlist_get_a/) served as a reference for the link-to-course flow. The hosted CourseIt interface was unavailable during this review.
 
 The palette, navigation, playlist, and contact updates passed lint, TypeScript, 12 automated cases, and a production build. Built HTML and CSS were checked for the portfolio, contact form, mobile and desktop menu states, and global scroll indicator.
+
+
+## Workspace refinements
+
+Course and lesson pages have explicit Back links, including loading and unavailable states. The desktop sidebar can be hidden completely and restored from the top bar. Full-screen mobile navigation has its own toggle. The library supports title search and retry controls, and page and lesson-list scrollbars use the theme colors.
+
+The sample lesson uses [color-study-preview.webp](app/assets/color-study-preview.webp), generated with the built-in ImageGen tool and compressed for the web.
+
+> Generate one landscape 16:9 photographic thumbnail for a fictional online design lesson titled Working with color, used as a quiet visual inside a real coded web app preview, no rendered lettering, no labels, no people, no device screens, no UI. Premium editorial still life photographed close from above at a shallow angle: tactile overlapping matte color swatches on a midnight navy tabletop, one bright cobalt card, mint paper and a single warm apricot swatch, dramatic soft daylight with elegant hard-edge shadows. Geometric composition, plausible real paper, modern design journal photography. Keep the center and right visually legible behind a faint dark overlay and centered play button added by the website. Edge to edge 16:9 crop, no border, no watermark.
+
+The palette revision passed contrast checks for body text, primary actions, and both scrollbar color pairs. Lint, TypeScript, 12 automated tests, and the production build passed. The generated preview and navigation styles were checked in built output. Interactive desktop and mobile browser checks remain open in this environment.

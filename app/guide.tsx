@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Image from "next/image";
+import preview from "./assets/color-study-preview.webp";
 
 export function ProductPreview() {
   return (
@@ -11,7 +13,10 @@ export function ProductPreview() {
       </div>
       <div className="preview-body">
         <div className="preview-title"><strong>Introduction to design</strong><span>Sample course</span></div>
-        <div className="preview-player"><span aria-hidden="true">▶</span><strong>Working with color</strong></div>
+        <div className="preview-player">
+          <Image src={preview} alt="" fill sizes="(max-width: 52rem) 80vw, 420px" unoptimized />
+          <div className="preview-player-caption"><span aria-hidden="true">▶</span><strong>Working with color</strong></div>
+        </div>
         <div className="preview-stat"><span className="preview-pie" aria-hidden="true" /><strong>Course progress</strong><span>2 of 5 complete</span></div>
         <div className="preview-lesson"><span className="preview-thumbnail" aria-hidden="true">▶</span><strong>Working with color</strong><span>In progress</span></div>
         <div className="preview-lesson"><span className="preview-thumbnail" aria-hidden="true">▶</span><strong>Type and layout</strong><span>Up next</span></div>

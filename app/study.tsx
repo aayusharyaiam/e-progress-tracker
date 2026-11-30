@@ -119,8 +119,10 @@ export function Study({ user, course, lessonId, estimates, onPlayed }: { user: U
         </Link>}
       </header>
       {message && <p role="status" className="inline-error">{message}</p>}
-      <CourseDashboard lessons={course.lessons} progress={progress} estimates={estimates} />
-      {!!course.lessons.length && <section className="panel lesson-panel"><h2>All lessons</h2>{list}</section>}
+      <div className="course-overview">
+        <CourseDashboard lessons={course.lessons} progress={progress} estimates={estimates} />
+        {!!course.lessons.length && <section className="panel lesson-panel"><h2>All lessons</h2>{list}</section>}
+      </div>
     </div>
   );
 

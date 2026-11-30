@@ -55,13 +55,13 @@ export function Workspace({ user, name, estimates, signOut }: {
           {workspaceLinks.map(({ href, title, symbol, page }) => (
             <Link key={href} href={href} onClick={menu.close} aria-label={title}
               aria-current={route.page === page || (page === "library" && route.page === "course") ? "page" : undefined}>
-              <span aria-hidden="true">{symbol}</span><span className="sidebar-label">{title}</span>
+              <span aria-hidden="true">{symbol}</span><span>{title}</span>
             </Link>
           ))}
         </nav>
         <div className="sidebar-account">
           <span className="avatar" aria-hidden="true">{name.trim().slice(0, 1).toUpperCase()}</span>
-          <div className="sidebar-account-details"><strong>{name}</strong><button type="button" onClick={signOut}>Sign out</button></div>
+          <div><strong>{name}</strong><button type="button" onClick={signOut}>Sign out</button></div>
         </div>
       </aside>
       <div className="workspace-content" inert={menu.open}>

@@ -20,7 +20,9 @@ function CourseList({ courses, compact = false }: { courses: Course[]; compact?:
             {course.lessons[0]?.thumbnail ? <Image src={course.lessons[0].thumbnail} alt="" fill sizes="(max-width: 680px) 90vw, 320px" unoptimized />
               : <span className="course-icon">{course.kind === "playlist" ? "▤" : "▶"}</span>}
           </span>}
-          {compact && <span className="course-icon" aria-hidden="true">{course.kind === "playlist" ? "▤" : "▶"}</span>}
+          {compact && <span className="lesson-thumbnail" aria-hidden="true">
+            {course.lessons[0]?.thumbnail ? <Image src={course.lessons[0].thumbnail} alt="" fill sizes="96px" unoptimized /> : "▶"}
+          </span>}
           <span className="course-text">
             <strong>{course.title}</strong>
             <small>{course.kind === "playlist" ? "Playlist" : "Video"} · {course.lessons.length} {course.lessons.length === 1 ? "lesson" : "lessons"}</small>
@@ -36,6 +38,7 @@ export function Library({ user, estimates, route }: { user: User; estimates: boo
   const [message, setMessage] = useState("");
   const [loadError, setLoadError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [added, setAdded] = useState<Course | null>(null);
   const changes = useRef(new Map<string, Course>());
@@ -112,6 +115,9 @@ export function Library({ user, estimates, route }: { user: User; estimates: boo
   const recent = courses?.filter((course) => course.lastPlayedAt && course.lessons.length)
     .reduce<Course | undefined>((latest, course) => !latest || course.lastPlayedAt! > latest.lastPlayedAt! ? course : latest, undefined);
 
+  const searchTerm = query.trim().toLowerCase();
+  const visible = courses?.filter(({ title }) => title.toLowerCase().includes(searchTerm));
+
   return (
     <Reveal className="page-flow">
       <header className="page-heading heading-with-action">
@@ -125,7 +131,14 @@ export function Library({ user, estimates, route }: { user: User; estimates: boo
       {loadFailure}
       {courses === null && !loadError && <p role="status">Loading courses…</p>}
       {courses?.length === 0 && <div className="panel empty-state"><h2>Your library is empty</h2><p>Add a YouTube playlist or video to get started.</p><Link href="/add-course" className="secondary">Add your first course</Link></div>}
-      {!!courses?.length && <CourseList courses={courses} />}
+      {!!courses?.length && (
+        <section className="library-results" aria-label="Saved courses">
+          <label className="course-search">Search your courses
+            <input className="field" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by course title" />
+          </label>
+          {visible?.length ? <CourseList courses={visible} /> : <p className="panel empty-state" role="status">No courses match your search.</p>}
+        </section>
+      )}
     </Reveal>
   );
 }

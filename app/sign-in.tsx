@@ -130,7 +130,7 @@ export function SignIn({ estimates }: { estimates: boolean }) {
         <section className="landing-hero">
           <div className="landing-copy">
             <h1>Pick up where<br />you left off<span>.</span></h1>
-            <p>Organize YouTube playlists and one-shot lectures in one place. See what’s left to watch and resume at your saved timestamp.</p>
+            <p>Save YouTube playlists and long lectures in one library. See what’s left to watch and resume at your saved timestamp.</p>
             <a className="action" href="#sign-in">Open your study library</a>
           </div>
           <ProductPreview />
