@@ -18,7 +18,7 @@ Use Node.js 22.18 or newer. Run `npm install`, copy `.env.example` to `.env.loca
 | Foundation | Complete. Next.js, TypeScript, Tailwind, local setup and checks. |
 | Accounts and database | Implemented. The production build, Firebase browser sign-in and Neon profile schema passed verification. Profile reload, Facebook/phone provider checks and the optional storage round trip remain open. |
 | YouTube library | Implemented. Authenticated imports support single videos and multi-page playlists. Parser and import fixtures passed. The live import awaits the course migration and network access. |
-| Player and bookmarks | Pending. Plan uses the official YouTube player with its standard ad behavior. |
+| Player and bookmarks | Implemented. Official YouTube playback, account-based bookmarks, and manual or automatic lesson completion. Resume and progress fixtures passed. Live browser verification is pending. |
 | Course dashboard | Pending. Completion chart and remaining lessons. Derived duration estimates depend on YouTube approval. |
 | UI polish and final tests | Pending. |
 
@@ -45,3 +45,7 @@ The deploy flag preserves the local credentials. The storage check uploads a tem
 ## Course library
 
 Run `npm run db:migrate` against the intended Neon branch before opening the library. The app accepts YouTube video and playlist URLs, preserves playlist order and repeat entries, and adds a given source once per account. YouTube metadata is requested with the server-side `YOUTUBE_API_KEY`.
+
+## Playback and bookmarks
+
+The player uses the official YouTube embed, with its standard ads and controls. While a supported lesson plays, the app saves its position every five seconds and on pause. It also attempts a final save when switching lessons or hiding the page. Preferences and progress belong to the authenticated account. Completion can be changed manually, and the end of a trackable video marks it complete. Live, unavailable, and Made for Kids videos have no automatic tracking.

@@ -1,0 +1,25 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { parseProgress, resumeLesson, type Lesson, type LessonProgress } from "../lib/course.mts";
+
+test("validates timestamps, positions, and manual completion separately", () => {
+  const input = { lessonId: "lesson", observedAt: 12345 };
+  assert.equal(parseProgress(input, 12345), null);
+  assert.equal(parseProgress({ ...input, completed: "true" }, 12345), null);
+  assert.equal(parseProgress({ ...input, position: -1 }, 12345), null);
+  assert.equal(parseProgress({ ...input, position: 120, observedAt: 90000 }, 12345), null);
+  assert.equal(parseProgress({ ...input, completed: false }, 12345)?.completed, false);
+  assert.equal(parseProgress({ ...input, position: 0 }, 12345)?.position, 0);
+});
+
+test("resumes the latest unfinished watch and advances after completion", () => {
+  const lesson = { videoId: "abc", title: "Lesson", duration: 50, embeddable: true, trackingAllowed: true };
+  const lessons: Lesson[] = [{ ...lesson, id: "a" }, { ...lesson, id: "b" }, { ...lesson, id: "c" }];
+  const rows: LessonProgress[] = [
+    { lessonId: "b", position: 25, completed: false, lastPlayedAt: "2026-01-01T12:00:00Z" },
+    { lessonId: "a", position: 40, completed: false, lastPlayedAt: "2026-01-01T11:00:00Z" },
+  ];
+  assert.equal(resumeLesson(lessons, rows), "b");
+  rows[0].completed = true;
+  assert.equal(resumeLesson(lessons, rows), "a");
+});

@@ -44,3 +44,36 @@ export function durationSeconds(value?: string): number | null {
   const total = Number(days) * 86400 + Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds);
   return Number.isSafeInteger(total) && total > 0 ? total : null;
 }
+
+export type LessonProgress = {
+  lessonId: string;
+  position: number;
+  completed: boolean;
+  lastPlayedAt: string | null;
+};
+
+export type ProgressUpdate = {
+  lessonId: string;
+  position?: number;
+  completed?: boolean;
+  observedAt: number;
+};
+
+export function parseProgress(value: unknown, now = Date.now()): ProgressUpdate | null {
+  if (!value || typeof value !== "object") return null;
+  const { lessonId, position, completed, observedAt } = value as Record<string, unknown>;
+  if (typeof lessonId !== "string" || lessonId.length < 1 || lessonId.length > 256) return null;
+  if (position !== undefined && (typeof position !== "number" || !Number.isSafeInteger(position) || position < 0 || position > 2_147_483_647)) return null;
+  if (completed !== undefined && typeof completed !== "boolean") return null;
+  if (completed === undefined && position === undefined) return null;
+  if (typeof observedAt !== "number" || !Number.isSafeInteger(observedAt) || observedAt < 0 || observedAt > now + 60_000) return null;
+  return { lessonId, position, completed, observedAt };
+}
+
+export function resumeLesson(lessons: Lesson[], progress: LessonProgress[]): string | null {
+  const last = progress.filter((item) => item.lastPlayedAt && lessons.some((lesson) => lesson.id === item.lessonId))
+    .sort((a, b) => Date.parse(b.lastPlayedAt!) - Date.parse(a.lastPlayedAt!))[0];
+  if (last && !last.completed) return last.lessonId;
+  const completed = new Set(progress.filter((item) => item.completed).map((item) => item.lessonId));
+  return lessons.find((lesson) => !completed.has(lesson.id) && lesson.embeddable)?.id ?? last?.lessonId ?? lessons[0]?.id ?? null;
+}

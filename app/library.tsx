@@ -3,16 +3,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { User } from "firebase/auth";
 import type { Course } from "../lib/course.mts";
-
-export async function accountFetch<T>(user: User, path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(path, {
-    ...init,
-    headers: { Authorization: `Bearer ${await user.getIdToken()}`, "Content-Type": "application/json" },
-  });
-  const payload = await response.json();
-  if (!response.ok) throw new Error(payload.error ?? "The request failed.");
-  return payload as T;
-}
+import { Study } from "./study";
+import { accountFetch } from "../lib/account-client";
 
 export function Library({ user }: { user: User }) {
   const [courses, setCourses] = useState<Course[] | null>(null);
@@ -71,10 +63,7 @@ export function Library({ user }: { user: User }) {
           ))}
         </ul>
       </div>
-      {active && <div>
-        <h2 className="text-2xl font-semibold">{active.title}</h2>
-        <ol className="mt-4 list-decimal space-y-2 pl-6">{active.lessons.map((lesson) => <li key={lesson.id}>{lesson.title}</li>)}</ol>
-      </div>}
+      {active && <Study key={active.id} user={user} course={active} />}
     </section>
   );
 }
