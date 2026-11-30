@@ -61,3 +61,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`. The au
 For a live browser check, apply all migrations to the intended Neon branch using `npm run db:migrate` and start the new build with `npm run start`. Sign in, add a public playlist and a standalone lecture, play part of a lesson, and verify the bookmark resumes after clearing browser data and signing in again. Mark a lesson complete and check that it leaves the remaining list. With another account, verify that the first account’s courses and progress are absent.
 
 The feature build passed lint, TypeScript, six fixture tests, and the production build. All six built API handlers rejected unauthenticated requests with HTTP 401. This session could not reach the live services or bind a local port, so the new migrations and the browser import, playback, and resume flow still need a live run.
+
+## Workspace navigation
+
+Visitors see the landing page, a sample workspace preview, and Google and email sign-in. Signed-in users can navigate between All Courses, Add Course, and How It Works using the desktop sidebar or the mobile menu. Add Course lists the three most recently imported items. Course and lesson pages have their own URLs.

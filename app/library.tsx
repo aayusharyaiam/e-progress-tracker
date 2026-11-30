@@ -1,23 +1,44 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { User } from "firebase/auth";
-import type { Course } from "../lib/course.ts";
-import { Study } from "./study";
+import type { Course } from "../lib/course";
 import { accountFetch } from "../lib/account-client";
+import { coursePath, type WorkspaceRoute } from "../lib/workspace";
+import { Study } from "./study";
 import { Reveal } from "./motion";
 
-export function Library({ user, estimates }: { user: User; estimates: boolean }) {
+function CourseList({ courses, compact = false }: { courses: Course[]; compact?: boolean }) {
+  return (
+    <ul className={compact ? "recent-courses" : "course-grid"}>
+      {courses.map((course) => <li key={course.id}>
+        <Link href={coursePath(course.id)} className={compact ? "recent-course" : "course-card panel"}>
+          <span className="course-icon" aria-hidden="true">{course.kind === "playlist" ? "▤" : "▶"}</span>
+          <span className="course-text">
+            <strong>{course.title}</strong>
+            <small>{course.kind === "playlist" ? "Playlist" : "Video"} · {course.lessons.length} {course.lessons.length === 1 ? "lesson" : "lessons"}</small>
+          </span>
+        </Link>
+      </li>)}
+    </ul>
+  );
+}
+
+export function Library({ user, estimates, route }: { user: User; estimates: boolean; route: WorkspaceRoute }) {
   const [courses, setCourses] = useState<Course[] | null>(null);
-  const [active, setActive] = useState<Course | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [added, setAdded] = useState<Course | null>(null);
+  const changes = useRef(new Map<string, Course>());
 
   useEffect(() => {
     const controller = new AbortController();
-    void accountFetch<Course[]>(user, "/api/courses", { signal: controller.signal }).then(setCourses, (error: Error) => {
-      if (!controller.signal.aborted) setMessage(error.message);
-    });
+    void accountFetch<Course[]>(user, "/api/courses", { signal: controller.signal }).then((list) => {
+      if (controller.signal.aborted) return;
+      const saved = new Set(list.map(({ id }) => id));
+      setCourses([...Array.from(changes.current.values()).filter(({ id }) => !saved.has(id)).reverse(), ...list]);
+    }).catch((error: Error) => { if (!controller.signal.aborted) setMessage(error.message); });
     return () => controller.abort();
   }, [user]);
 
@@ -27,13 +48,12 @@ export function Library({ user, estimates }: { user: User; estimates: boolean })
     const url = new FormData(form).get("url");
     setBusy(true);
     setMessage("");
+    setAdded(null);
     try {
       const course = await accountFetch<Course>(user, "/api/courses", { method: "POST", body: JSON.stringify({ url }) });
-      setCourses((list) => [
-        { ...course, lastPlayedAt: list?.find((item) => item.id === course.id)?.lastPlayedAt },
-        ...(list ?? []).filter((item) => item.id !== course.id),
-      ]);
-      setActive(course);
+      changes.current.set(course.id, course);
+      setCourses((list) => list ? list.some(({ id }) => id === course.id) ? list : [course, ...list] : [course]);
+      setAdded(course);
       form.reset();
     } catch (error) {
       setMessage((error as Error).message);
@@ -42,52 +62,52 @@ export function Library({ user, estimates }: { user: User; estimates: boolean })
     }
   }
 
-  const recent = courses?.reduce<Course | null>((latest, course) => {
-    if (!course.lastPlayedAt || !course.lessons.length) return latest;
-    return !latest?.lastPlayedAt || course.lastPlayedAt > latest.lastPlayedAt ? course : latest;
-  }, null);
+  if (route.page === "course") {
+    const course = courses?.find(({ id }) => id === route.courseId);
+    if (!course) return <><Link href="/courses" className="text-link">All courses</Link><p className="page-status" role="status">{message || (courses ? "This course is unavailable in your library." : "Loading course…")}</p></>;
+    return <Study key={course.id} user={user} course={course} lessonId={route.lessonId} estimates={estimates} onPlayed={(time) => {
+      setCourses((list) => list?.map((item) => item.id === course.id && (!item.lastPlayedAt || time > item.lastPlayedAt)
+        ? { ...item, lastPlayedAt: time }
+        : item) ?? null);
+    }} />;
+  }
+
+  if (route.page === "missing") return <><h1 className="page-title">Page unavailable</h1><Link className="text-link" href="/courses">Back to all courses</Link></>;
+
+  if (route.page === "add") return (
+    <Reveal className="page-flow">
+      <header className="page-heading"><h1 className="page-title">Add course</h1><p>Paste a YouTube playlist or a single video link.</p></header>
+      <form onSubmit={addCourse} className="panel import-form">
+        <label htmlFor="course-url">YouTube link</label>
+        <div><input id="course-url" name="url" type="url" placeholder="https://www.youtube.com/…" required className="field" />
+          <button disabled={busy} className="action">{busy ? "Importing…" : "Add course"}</button></div>
+        {message && <p role="status" className="inline-error">{message}</p>}
+        {added && <p role="status">Saved to your library. <Link href={coursePath(added.id)} className="text-link">Open course</Link></p>}
+      </form>
+      <section className="panel recent-panel">
+        <div className="section-heading"><h2>Recently added</h2><Link href="/courses" className="text-link">All courses</Link></div>
+        {(courses?.length ?? 0) > 0 ? <CourseList courses={courses!.slice(0, 3)} compact /> : <p className="muted">{courses ? "No courses added yet." : message ? "Recently added courses are unavailable." : "Loading recently added courses…"}</p>}
+      </section>
+    </Reveal>
+  );
+
+  const recent = courses?.filter((course) => course.lastPlayedAt && course.lessons.length)
+    .reduce<Course | undefined>((latest, course) => !latest || course.lastPlayedAt! > latest.lastPlayedAt! ? course : latest, undefined);
 
   return (
-    <section className="space-y-8" aria-label="Course library">
-      <Reveal className="library-hero">
-        <div>
-          <h1>My library</h1>
-          <p>Keep every course moving forward.</p>
-        </div>
-        {recent && <button className="resume-action" type="button" onClick={() => setActive(recent)}>
-          <span>Continue learning</span>
-          <strong>{recent.title}</strong>
-        </button>}
-      </Reveal>
-      <form onSubmit={addCourse} className="panel import-form">
-        <label htmlFor="course-url" className="font-semibold">Add a YouTube course</label>
-        <div className="flex flex-wrap gap-2">
-          <input id="course-url" name="url" type="url" placeholder="Paste a playlist or video link" required className="field min-w-0 flex-1" />
-          <button disabled={busy} className="action">{busy ? "Importing…" : "Add course"}</button>
-        </div>
-      </form>
-      {message && <p role="status">{message}</p>}
-      <div>
-        <h2 className="text-2xl font-semibold">Saved courses</h2>
-        {courses === null && !message && <p className="mt-3">Loading courses…</p>}
-        {courses?.length === 0 && <p className="mt-3 text-slate-600">Add a playlist or lecture to start studying.</p>}
-        <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {courses?.map((course) => (
-            <li key={course.id}>
-              <button type="button" onClick={() => setActive(course)} aria-pressed={active?.id === course.id} className="course-card panel">
-                <span className="course-icon" aria-hidden="true">{course.kind === "playlist" ? "≡" : "▶"}</span>
-                <span className="block break-words font-semibold">{course.title}</span>
-                <span className="text-sm text-slate-600">{course.lessons.length} {course.lessons.length === 1 ? "lesson" : "lessons"}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-      {active && <Reveal key={active.id} className="study-section"><Study user={user} course={active} estimates={estimates} onPlayed={(time) => {
-        setCourses((list) => list?.map((item) => item.id === active.id && (!item.lastPlayedAt || time > item.lastPlayedAt)
-          ? { ...item, lastPlayedAt: time }
-          : item) ?? null);
-      }} /></Reveal>}
-    </section>
+    <Reveal className="page-flow">
+      <header className="page-heading heading-with-action">
+        <div><h1 className="page-title">All courses</h1><p>Your saved playlists and one-shot lectures.</p></div>
+        <Link className="action" href="/add-course">Add course</Link>
+      </header>
+      {recent && <section className="continue-banner">
+        <div><span>Continue learning</span><h2>{recent.title}</h2></div>
+        <Link href={coursePath(recent.id)} className="action">Resume course</Link>
+      </section>}
+      {message && <p role="status" className="inline-error">{message}</p>}
+      {courses === null && !message && <p role="status">Loading courses…</p>}
+      {courses?.length === 0 && <div className="panel empty-state"><h2>Your library is empty</h2><p>Add a YouTube playlist or video to get started.</p><Link href="/add-course" className="secondary">Add your first course</Link></div>}
+      {!!courses?.length && <CourseList courses={courses} />}
+    </Reveal>
   );
 }

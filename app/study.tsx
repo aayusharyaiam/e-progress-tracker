@@ -7,7 +7,7 @@ import { accountFetch } from "../lib/account-client";
 import { YouTubePlayer } from "./youtube-player";
 import { CourseDashboard } from "./course-dashboard";
 
-export function Study({ user, course, estimates, onPlayed }: { user: User; course: Course; estimates: boolean; onPlayed(time: string): void }) {
+export function Study({ user, course, estimates, onPlayed }: { user: User; course: Course; lessonId?: string; estimates: boolean; onPlayed(time: string): void }) {
   const [progress, setProgress] = useState<LessonProgress[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [message, setMessage] = useState("");

@@ -2,16 +2,13 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import {
-  createUserWithEmailAndPassword, GoogleAuthProvider,
-  onAuthStateChanged, signInWithEmailAndPassword,
-  signInWithPopup, signOut, type User,
+  createUserWithEmailAndPassword, GoogleAuthProvider, onAuthStateChanged,
+  signInWithEmailAndPassword, signInWithPopup, signOut, type User,
 } from "firebase/auth";
 import { browserAuth } from "../lib/firebase-client";
-import { Library } from "./library";
-import { Reveal } from "./motion";
-
-const inputClass = "field";
-const buttonClass = "action";
+import { accountFetch } from "../lib/account-client";
+import { Brand, Workspace } from "./workspace";
+import { Guide, ProductPreview } from "./guide";
 
 export function SignIn({ estimates }: { estimates: boolean }) {
   const [user, setUser] = useState<User | null>(null);
@@ -21,6 +18,7 @@ export function SignIn({ estimates }: { estimates: boolean }) {
   const [name, setName] = useState("");
   const [needsName, setNeedsName] = useState(false);
   const [register, setRegister] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -42,33 +40,25 @@ export function SignIn({ estimates }: { estimates: boolean }) {
     };
   }, []);
 
-
-  async function profile(account: User, displayName?: string, signal?: AbortSignal) {
-    const response = await fetch("/api/profile", {
-      method: displayName === undefined ? "GET" : "PUT",
-      headers: { Authorization: `Bearer ${await account.getIdToken()}`, "Content-Type": "application/json" },
-      body: displayName === undefined ? undefined : JSON.stringify({ displayName }),
-      signal,
-    });
-    if (!response.ok) throw new Error("Could not load or save your profile. Try again.");
-    return (await response.json()).displayName as string | null;
-  }
-
   useEffect(() => {
     if (!user) return;
     const controller = new AbortController();
-    async function load(account: User) {
-      const saved = await profile(account, undefined, controller.signal);
-      if (saved) return setName(saved);
-      const social = account.providerData.some(({ providerId }) => providerId === "google.com");
-      if (social) setName(await profile(account, account.displayName ?? "Learner", controller.signal) ?? "");
-      else setNeedsName(true);
+    const { signal } = controller;
+    const account = user;
+    const path = "/api/profile";
+    async function load() {
+      const { displayName } = await accountFetch<{ displayName: string | null }>(account, path, { signal });
+      if (signal.aborted) return;
+      if (displayName) return setName(displayName);
+      if (!account.providerData.some(({ providerId }) => providerId === "google.com")) return setNeedsName(true);
+      const profile = await accountFetch<{ displayName: string }>(account, path, { method: "PUT", body: "{}", signal });
+      if (!signal.aborted) setName(profile.displayName);
     }
-    void load(user).catch(() => {
-      if (!controller.signal.aborted) setMessage("Your profile is temporarily unavailable.");
+    void load().catch(() => {
+      if (!signal.aborted) setMessage("Your profile is temporarily unavailable.");
     });
     return () => controller.abort();
-  }, [user]);
+  }, [user, attempt]);
 
   async function run(action: () => Promise<unknown>) {
     setMessage("");
@@ -78,7 +68,7 @@ export function SignIn({ estimates }: { estimates: boolean }) {
     } catch (error) {
       const code = (error as { code?: string }).code;
       setMessage(code === "auth/operation-not-allowed"
-        ? "This sign-in method has not been enabled in Firebase."
+        ? "This sign-in method is unavailable."
         : "That request could not be completed. Check your details and try again.");
     } finally {
       setBusy(false);
@@ -94,54 +84,65 @@ export function SignIn({ estimates }: { estimates: boolean }) {
     });
   }
 
-  return (
-    <section id="account" aria-label="Account">
-      {!user && <div className="welcome">
-        <div className="welcome-copy">
-          <p className="welcome-label">Your YouTube study workspace</p>
-          <h1>Pick up where you left off.</h1>
-          <p className="welcome-description">Save playlists and one-shot lectures, see what’s left, and resume from your last bookmark.</p>
-        </div>
-      </div>}
-      {!ready && !message && <p role="status" className="muted mt-6">Loading your workspace…</p>}
-      {ready && (user ? (
-        <>
-          <div className="account-bar">
-            <p>{name ? `Signed in as ${name}` : "Signed in"}</p>
-            <button type="button" className="header-link" disabled={busy} onClick={() => void run(() => signOut(browserAuth()))}>Sign out</button>
-          </div>
-          {needsName && (
-            <form className="grid gap-3" onSubmit={(event) => {
-              event.preventDefault();
-              const displayName = String(new FormData(event.currentTarget).get("name"));
-              void run(async () => {
-                setName(await profile(user, displayName) ?? "");
-                setNeedsName(false);
-              });
-            }}>
-              <label className="grid gap-2">Your display name
-                <input className={inputClass} name="name" autoComplete="name" maxLength={80} required />
-              </label>
-              <button className={buttonClass} disabled={busy}>Save name</button>
-            </form>
-          )}
-          {name && <Library key={user.uid} user={user} estimates={estimates} />}
-        </>
-      ) : (
-        <Reveal className="panel signin-panel">
-          <h2 className="text-2xl font-semibold">Sign in to your library</h2>
-          <div className="social-actions">
-            <button type="button" className={inputClass} disabled={busy} onClick={() => void run(() => signInWithPopup(browserAuth(), new GoogleAuthProvider()))}>Continue with Google</button>
-          </div>
-          <form className="grid gap-3" onSubmit={submit}>
-            <label className="grid gap-2">Email<input className={inputClass} name="email" type="email" autoComplete="email" required /></label>
-            <label className="grid gap-2">Password<input className={inputClass} name="password" type="password" autoComplete={register ? "new-password" : "current-password"} required /></label>
-            <button className={buttonClass} disabled={busy}>{register ? "Create account" : "Sign in"}</button>
+  if (user && name) return <Workspace key={user.uid} user={user} name={name} estimates={estimates} signOut={() => void run(() => signOut(browserAuth()))} />;
+
+  if (user) return (
+    <main className="account-gate">
+      <Brand />
+      <section className="panel signin-panel">
+        <h1>{needsName ? "Set up your profile" : "Opening your library"}</h1>
+        {needsName && (
+          <form className="form-stack" onSubmit={(event) => {
+            event.preventDefault();
+            const displayName = String(new FormData(event.currentTarget).get("name"));
+            void run(async () => {
+              const profile = await accountFetch<{ displayName: string }>(user, "/api/profile", { method: "PUT", body: JSON.stringify({ displayName }) });
+              setName(profile.displayName);
+              setNeedsName(false);
+            });
+          }}>
+            <label>Your display name<input className="field" name="name" autoComplete="name" maxLength={80} required /></label>
+            <button className="action" disabled={busy}>Save name</button>
           </form>
-          <button type="button" className="font-semibold text-indigo-700" disabled={busy} onClick={() => setRegister(!register)}>{register ? "Use an existing account" : "Create an account"}</button>
-        </Reveal>
-      ))}
-      {message && <p role="status" className="text-slate-700">{message}</p>}
-    </section>
+        )}
+        {message && <p className="inline-error" role="status">{message}</p>}
+        {!needsName && message && <button type="button" className="secondary" onClick={() => { setMessage(""); setAttempt(attempt + 1); }}>Try again</button>}
+        <button type="button" className="text-link" disabled={busy} onClick={() => void run(() => signOut(browserAuth()))}>Sign out</button>
+      </section>
+    </main>
+  );
+
+  return (
+    <div className="landing">
+      <header className="landing-header"><Brand /><nav aria-label="Main"><a href="#how-it-works">How it works</a><a href="#sign-in" className="secondary">Sign in</a></nav></header>
+      <main>
+        <section className="landing-hero">
+          <div className="landing-copy">
+            <h1>Pick up where<br />you left off<span>.</span></h1>
+            <p>Organize YouTube playlists and one-shot lectures in one place. See what’s left to watch and resume at your saved timestamp.</p>
+            <a className="action" href="#sign-in">Open your study library</a>
+          </div>
+          <ProductPreview />
+        </section>
+        <Guide />
+        <section id="sign-in" className="landing-auth">
+          <div><h2 className="landing-section-title">Your library starts here.</h2><p>Sign in to save courses and sync your progress.</p></div>
+          <div className="panel signin-panel">
+            <h2>{register ? "Create an account" : "Sign in"}</h2>
+            <button type="button" className="secondary google-action" disabled={!ready || busy}
+              onClick={() => void run(() => signInWithPopup(browserAuth(), new GoogleAuthProvider()))}>
+              <span aria-hidden="true">G</span> Continue with Google
+            </button>
+            <form className="form-stack" onSubmit={submit}>
+              <label>Email<input className="field" name="email" type="email" autoComplete="email" required /></label>
+              <label>Password<input className="field" name="password" type="password" minLength={register ? 6 : undefined} autoComplete={register ? "new-password" : "current-password"} required /></label>
+              <button className="action" disabled={!ready || busy}>{busy ? "Please wait…" : register ? "Create account" : "Sign in with email"}</button>
+            </form>
+            <button type="button" className="text-link" disabled={busy} onClick={() => { setMessage(""); setRegister(!register); }}>{register ? "Sign in to an existing account" : "Create an account"}</button>
+            {message && <p className="inline-error" role="status">{message}</p>}
+          </div>
+        </section>
+      </main>
+    </div>
   );
 }

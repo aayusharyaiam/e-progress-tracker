@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./styles.css";
+import { SignIn } from "./sign-in";
 
 export const metadata: Metadata = {
   title: "E-Progress Tracker",
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body><SignIn estimates={process.env.YOUTUBE_DERIVED_METRICS_APPROVED === "true"} />{children}</body></html>;
 }
