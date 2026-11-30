@@ -77,3 +77,29 @@ export function resumeLesson(lessons: Lesson[], progress: LessonProgress[]): str
   const completed = new Set(progress.filter((item) => item.completed).map((item) => item.lessonId));
   return lessons.find((lesson) => !completed.has(lesson.id) && lesson.embeddable)?.id ?? last?.lessonId ?? lessons[0]?.id ?? null;
 }
+
+export function courseStats(lessons: Lesson[], progress: LessonProgress[]) {
+  const byLesson = new Map(progress.map((entry) => [entry.lessonId, entry]));
+  const remaining = lessons.filter((lesson) => !byLesson.get(lesson.id)?.completed);
+  return { completed: lessons.length - remaining.length, remaining, byLesson };
+}
+
+export function durationEstimates(lessons: Lesson[], progress: LessonProgress[]) {
+  const { byLesson, remaining } = courseStats(lessons, progress);
+  const timed = lessons.filter((lesson) => lesson.duration !== null);
+  const seconds = timed.reduce((sum, lesson) => sum + lesson.duration!, 0);
+  const remainingSeconds = remaining.reduce((sum, lesson) => {
+    if (lesson.duration === null) return sum;
+    const position = byLesson.get(lesson.id)?.position ?? 0;
+    return sum + Math.max(0, lesson.duration - position);
+  }, 0);
+  return { seconds, average: timed.length ? seconds / timed.length : 0, remainingSeconds, unknown: lessons.length - timed.length };
+}
+
+export function formatTime(seconds: number) {
+  const rounded = Math.max(0, Math.round(seconds));
+  const hours = Math.floor(rounded / 3600);
+  const minutes = Math.floor((rounded % 3600) / 60);
+  if (hours) return `${hours}h ${minutes}m`;
+  return minutes ? `${minutes}m ${rounded % 60}s` : `${rounded}s`;
+}

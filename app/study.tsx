@@ -5,11 +5,13 @@ import type { User } from "firebase/auth";
 import { resumeLesson, type Course, type LessonProgress, type ProgressUpdate } from "../lib/course.mts";
 import { accountFetch } from "../lib/account-client";
 import { YouTubePlayer } from "./youtube-player";
+import { CourseDashboard } from "./course-dashboard";
 
-export function Study({ user, course }: { user: User; course: Course }) {
+export function Study({ user, course, estimates }: { user: User; course: Course; estimates: boolean }) {
   const [progress, setProgress] = useState<LessonProgress[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [message, setMessage] = useState("");
+  const playerHeading = useRef<HTMLHeadingElement>(null);
   const token = useRef("");
   const timestamp = useRef(0);
   const applied = useRef(new Map<string, number>());
@@ -53,7 +55,7 @@ export function Study({ user, course }: { user: User; course: Course }) {
   const current = progress?.find(({ lessonId }) => lessonId === selected);
   return (
     <div className="space-y-4">
-      <h2 className="text-2xl font-semibold">{course.title}</h2>
+      <h2 ref={playerHeading} tabIndex={-1} className="text-2xl font-semibold">{course.title}</h2>
       {message && <p role="status">{message}</p>}
       {!progress && !message && <p>Loading progress…</p>}
       {progress && <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
@@ -74,6 +76,11 @@ export function Study({ user, course }: { user: User; course: Course }) {
           </button></li>
         ))}</ol>
       </div>}
+      {progress && <CourseDashboard lessons={course.lessons} progress={progress} estimates={estimates} selected={selected} select={(id) => {
+        setSelected(id);
+        playerHeading.current?.focus({ preventScroll: true });
+        playerHeading.current?.scrollIntoView({ block: "start" });
+      }} />}
     </div>
   );
 }

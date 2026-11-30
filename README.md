@@ -19,7 +19,7 @@ Use Node.js 22.18 or newer. Run `npm install`, copy `.env.example` to `.env.loca
 | Accounts and database | Implemented. The production build, Firebase browser sign-in and Neon profile schema passed verification. Profile reload, Facebook/phone provider checks and the optional storage round trip remain open. |
 | YouTube library | Implemented. Authenticated imports support single videos and multi-page playlists. Parser and import fixtures passed. The live import awaits the course migration and network access. |
 | Player and bookmarks | Implemented. Official YouTube playback, account-based bookmarks, and manual or automatic lesson completion. Resume and progress fixtures passed. Live browser verification is pending. |
-| Course dashboard | Pending. Completion chart and remaining lessons. Derived duration estimates depend on YouTube approval. |
+| Course dashboard | Implemented. Completion chart and selectable remaining lessons. Total, average, and speed-adjusted estimates are gated on YouTube approval. |
 | UI polish and final tests | Pending. |
 
 Stage 1 passed lint, TypeScript and a production build. Stage 2 also passed a production build after the dependencies were installed from the host terminal, and the built server started on port 3000.
@@ -48,4 +48,8 @@ Run `npm run db:migrate` against the intended Neon branch before opening the lib
 
 ## Playback and bookmarks
 
-The player uses the official YouTube embed, with its standard ads and controls. While a supported lesson plays, the app saves its position every five seconds and on pause. It also attempts a final save when switching lessons or hiding the page. Preferences and progress belong to the authenticated account. Completion can be changed manually, and the end of a trackable video marks it complete. Live, unavailable, and Made for Kids videos have no automatic tracking.
+The player uses the official YouTube embed, with its standard ads and controls. While a supported lesson plays, the app saves its position every five seconds and on pause. It also attempts a final save when switching lessons or hiding the page. Progress belongs to the authenticated account. Completion can be changed manually, and the end of a trackable video marks it complete. Live, unavailable, and Made for Kids videos have no automatic tracking.
+
+## Course dashboard
+
+Completion reflects the learner’s own records. Once YouTube approves the derived duration metrics for this API project, set `YOUTUBE_DERIVED_METRICS_APPROVED=true` before rebuilding to show total runtime, average lesson duration, and full and remaining time at 1×, 1.5×, and 1.75×. Estimates exclude lessons with unknown durations.

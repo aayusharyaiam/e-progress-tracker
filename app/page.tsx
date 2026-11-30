@@ -10,7 +10,7 @@ export default function Home() {
       <p className="mt-6 max-w-xl text-lg text-slate-600">
         Keep YouTube courses and one-shot lectures in one library, with a bookmark for each lesson.
       </p>
-      <SignIn />
+      <SignIn estimates={process.env.YOUTUBE_DERIVED_METRICS_APPROVED === "true"} />
     </main>
   );
 }

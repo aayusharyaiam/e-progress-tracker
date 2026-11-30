@@ -6,7 +6,7 @@ import type { Course } from "../lib/course.mts";
 import { Study } from "./study";
 import { accountFetch } from "../lib/account-client";
 
-export function Library({ user }: { user: User }) {
+export function Library({ user, estimates }: { user: User; estimates: boolean }) {
   const [courses, setCourses] = useState<Course[] | null>(null);
   const [active, setActive] = useState<Course | null>(null);
   const [message, setMessage] = useState("");
@@ -63,7 +63,7 @@ export function Library({ user }: { user: User }) {
           ))}
         </ul>
       </div>
-      {active && <Study key={active.id} user={user} course={active} />}
+      {active && <Study key={active.id} user={user} course={active} estimates={estimates} />}
     </section>
   );
 }

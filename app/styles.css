@@ -9,3 +9,52 @@ body {
   margin: 0;
   font-family: system-ui, sans-serif;
 }
+
+:root {
+  --accent: #4338ca;
+  --line: #dddff0;
+  --paper: #fff;
+  --muted: #525970;
+}
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--paper);
+}
+
+.muted { color: var(--muted); }
+
+.progress-ring {
+  display: grid;
+  place-items: center;
+  flex: 0 0 5rem;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+}
+
+.progress-ring > span {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--paper);
+  font-weight: 700;
+}
+
+.lesson-row {
+  display: block;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.lesson-row[aria-current="true"] { border-color: var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}

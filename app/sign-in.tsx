@@ -13,7 +13,7 @@ type Method = "email" | "phone";
 const inputClass = "rounded-xl border border-slate-300 bg-white px-4 py-3";
 const buttonClass = "rounded-xl bg-indigo-700 px-4 py-3 font-semibold text-white disabled:opacity-50";
 
-export function SignIn() {
+export function SignIn({ estimates }: { estimates: boolean }) {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -134,7 +134,7 @@ export function SignIn() {
             </form>
           )}
           <button type="button" className="font-semibold text-indigo-700" disabled={busy} onClick={() => void run(() => signOut(browserAuth()))}>Sign out</button>
-          {name && <Library key={user.uid} user={user} />}
+          {name && <Library key={user.uid} user={user} estimates={estimates} />}
         </>
       ) : (
         <>

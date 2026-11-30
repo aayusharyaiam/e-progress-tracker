@@ -23,3 +23,17 @@ test("resumes the latest unfinished watch and advances after completion", () => 
   rows[0].completed = true;
   assert.equal(resumeLesson(lessons, rows), "a");
 });
+
+test("calculates dashboard completion independently of durations and clamps estimates", async () => {
+  const { courseStats, durationEstimates, formatTime } = await import("../lib/course.mts");
+  const lesson = { videoId: "abc", title: "Lesson", duration: 60, embeddable: true, trackingAllowed: true };
+  const lessons = [{ ...lesson, id: "a" }, { ...lesson, id: "b" }, { ...lesson, id: "c", duration: null }];
+  const rows = [
+    { lessonId: "a", position: 5, completed: true, lastPlayedAt: null },
+    { lessonId: "b", position: 200, completed: false, lastPlayedAt: null },
+  ];
+  assert.equal(courseStats(lessons, rows).completed, 1);
+  assert.deepEqual(courseStats(lessons, rows).remaining.map(({ id }) => id), ["b", "c"]);
+  assert.deepEqual(durationEstimates(lessons, rows), { seconds: 120, average: 60, remainingSeconds: 0, unknown: 1 });
+  assert.equal(formatTime(3710), "1h 1m");
+});
