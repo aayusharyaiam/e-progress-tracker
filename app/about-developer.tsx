@@ -15,6 +15,14 @@ export function AboutDeveloper({ signedIn = false }: { signedIn?: boolean }) {
             <a className="secondary" href={developer.portfolio} target="_blank" rel="noreferrer">Work portfolio</a>
             <a className="text-link" href="#message-me">Message me</a>
           </div>
+          <div className="support-links">
+            <a href="https://ko-fi.com/M7W22C5JNI" target="_blank" rel="noreferrer">
+              <img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" height={36} />
+            </a>
+            <a href="https://buymeacoffee.com/aayusharyaiam" target="_blank" rel="noreferrer">
+              <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" height={36} />
+            </a>
+          </div>
         </div>
       </header>
       <section className="developer-story" aria-labelledby="developer-story-title">

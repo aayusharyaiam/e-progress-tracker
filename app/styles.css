@@ -482,3 +482,6 @@ html:has(.landing), .sidebar, .landing-header nav { scrollbar-color: var(--scrol
     scrollbar-color: auto;
   }
 }
+
+.support-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+.support-links img { display: block; width: auto; height: 36px; }
