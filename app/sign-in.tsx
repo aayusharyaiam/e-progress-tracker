@@ -23,6 +23,7 @@ export function SignIn({ estimates }: { estimates: boolean }) {
   const [needsName, setNeedsName] = useState(false);
   const [register, setRegister] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [profileError, setProfileError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -33,6 +34,7 @@ export function SignIn({ estimates }: { estimates: boolean }) {
         setUser(account);
         setName("");
         setNeedsName(false);
+        setProfileError("");
         setReady(true);
       });
     }).catch((error: unknown) => {
@@ -64,7 +66,7 @@ export function SignIn({ estimates }: { estimates: boolean }) {
       if (!signal.aborted) setName(profile.displayName);
     }
     void load().catch(() => {
-      if (!signal.aborted) setMessage("Your profile is temporarily unavailable.");
+      if (!signal.aborted) setProfileError("Your profile is temporarily unavailable.");
     });
     return () => controller.abort();
   }, [user, attempt]);
@@ -94,19 +96,15 @@ export function SignIn({ estimates }: { estimates: boolean }) {
     });
   }
 
-  if (user && name) return <Workspace key={user.uid} user={user} name={name} estimates={estimates} signOut={() => void run(() => signOut(browserAuth()))} />;
-
-  if (showAbout) return (
-    <PublicLayout about>
-      <main id="main-content" tabIndex={-1} className="public-about-main"><AboutDeveloper /></main>
-    </PublicLayout>
+  if (user && !needsName && !profileError) return (
+    <Workspace key={user.uid} user={user} name={name} estimates={estimates} signOut={() => void run(() => signOut(browserAuth()))} />
   );
 
   if (user) return (
     <main id="main-content" tabIndex={-1} className="account-gate">
       <Brand />
       <section className="panel signin-panel">
-        <h1>{needsName ? "Set up your profile" : "Opening your library"}</h1>
+        <h1>{needsName ? "Set up your profile" : "Couldn’t load your profile"}</h1>
         {needsName && (
           <form className="form-stack" onSubmit={(event) => {
             event.preventDefault();
@@ -121,11 +119,21 @@ export function SignIn({ estimates }: { estimates: boolean }) {
             <button className="action" disabled={busy}>Save name</button>
           </form>
         )}
-        {message && <p className="inline-error" role="status">{message}</p>}
-        {!needsName && message && <button type="button" className="secondary" onClick={() => { setMessage(""); setAttempt(attempt + 1); }}>Try again</button>}
+        {(message || profileError) && <p className="inline-error" role="status">{message || profileError}</p>}
+        {profileError && <button type="button" className="secondary" onClick={() => {
+          setMessage("");
+          setProfileError("");
+          setAttempt((previous) => previous + 1);
+        }}>Try again</button>}
         <button type="button" className="text-link" disabled={busy} onClick={() => void run(() => signOut(browserAuth()))}>Sign out</button>
       </section>
     </main>
+  );
+
+  if (showAbout) return (
+    <PublicLayout about>
+      <main id="main-content" tabIndex={-1} className="public-about-main"><AboutDeveloper /></main>
+    </PublicLayout>
   );
 
   return (

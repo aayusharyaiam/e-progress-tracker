@@ -60,8 +60,11 @@ export function Workspace({ user, name, estimates, signOut }: {
           ))}
         </nav>
         <div className="sidebar-account">
-          <span className="avatar" aria-hidden="true">{name.trim().slice(0, 1).toUpperCase()}</span>
-          <div><strong>{name}</strong><button type="button" onClick={signOut}>Sign out</button></div>
+          {name && <span className="avatar" aria-hidden="true">{name.trim().slice(0, 1).toUpperCase()}</span>}
+          <div>
+            {name ? <strong>{name}</strong> : <strong role="status">Loading your profile…</strong>}
+            <button type="button" onClick={signOut}>Sign out</button>
+          </div>
         </div>
       </aside>
       <div className="workspace-content" inert={menu.open}>
@@ -74,7 +77,7 @@ export function Workspace({ user, name, estimates, signOut }: {
         </header>
         <main id="main-content" className="workspace-main" tabIndex={-1}>
           {route.page === "guide" ? <Guide authenticated /> : route.page === "about" ? <AboutDeveloper signedIn />
-            : <Library user={user} estimates={estimates} route={route} />}
+            : <div inert={!name}><Library user={user} estimates={estimates} route={route} /></div>}
         </main>
         <SiteFooter signedIn />
       </div>
