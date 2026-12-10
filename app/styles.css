@@ -485,3 +485,7 @@ html:has(.landing), .sidebar, .landing-header nav { scrollbar-color: var(--scrol
 
 .support-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
 .support-links img { display: block; width: auto; height: 36px; }
+.sponsor-card { display: block; max-width: 100%; border: 0; margin-top: 16px; }
+
+.sponsor-card { box-sizing: border-box; height: 150px; padding: 14px; background: #fff; border-radius: 12px; }
+@media (max-width: 640px) { .sponsor-card { height: 230px; } }
